@@ -1,0 +1,11 @@
+{
+  "name": "demo-crm",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Ironside Tool & Supply - a fast, zero-dependency demo CRM",
+  "scripts": {
+    "dev": "node server.mjs",
+    "seed": "node scripts/generate-data.mjs"
+  }
+}
