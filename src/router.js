@@ -3,7 +3,7 @@ const subs = new Set();
 export function parseHash() {
   const raw = location.hash.replace(/^#\/?/, '');
   const [path, q] = raw.split('?');
-  const [view = 'map', param = null] = path.split('/').filter(Boolean);
+  const [view = 'today', param = null] = path.split('/').filter(Boolean);
   return { view, param, query: Object.fromEntries(new URLSearchParams(q || '')) };
 }
 export function go(view, query = null, param = null) {

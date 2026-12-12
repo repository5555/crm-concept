@@ -11,7 +11,9 @@ const BRAND_ALIASES = {
   'California Air Tools': ['california air tools', 'california air'], 'Campbell Hausfeld': ['campbell hausfeld', 'campbell'], Bostitch: ['bostitch'],
   'Lincoln Electric': ['lincoln electric', 'lincoln'], Miller: ['miller electric', 'miller'], Graco: ['graco'], 'Klein Tools': ['klein tools', 'klein'],
   Stanley: ['stanley', 'fatmax'], Ridgid: ['ridgid', 'rigid'], Generac: ['generac'], Honda: ['honda'], '3M': ['3m', '3 m'],
-  'Simpson Strong-Tie': ['simpson strong-tie', 'simpson strong tie', 'strong-tie', 'strong tie', 'simpson'], Diablo: ['diablo'], Norton: ['norton'],
+  'Simpson Strong-Tie': ['simpson strong-tie', 'simpson strong tie', 'strong-tie', 'strong tie'], Diablo: ['diablo'], Norton: ['norton'],
+  'Simpson Cleaning': ['simpson cleaning', 'simpson pressure washer', 'simpson'], 'Kärcher': ['karcher', 'kaercher'], Champion: ['champion'],
+  Vestil: ['vestil'], Magliner: ['magliner'], 'Harper Trucks': ['harper trucks', 'harper'], 'Little Giant': ['little giant'], Wesco: ['wesco'],
 };
 const CATEGORY_ALIASES = {
   'Air Compressors': ['air compressor', 'compressor', 'shop air'],
@@ -25,7 +27,9 @@ const CATEGORY_ALIASES = {
   Storage: ['tool storage', 'storage', 'tool box', 'toolbox', 'tool boxes', 'toolboxes'],
   'Measuring & Layout': ['measuring', 'layout', 'laser', 'level', 'tape'],
   Lighting: ['lighting', 'light', 'work light'],
-  Generators: ['generator', 'backup power', 'portable power'],
+  Generators: ['generator', 'backup power', 'portable power', 'genset'],
+  'Pressure Washers': ['pressure washer', 'power washer', 'pressure washing', 'power washing', 'surface cleaner', 'washer'],
+  'Material Handling': ['material handling', 'pallet jack', 'pallet truck', 'hand truck', 'dolly', 'dollies', 'lift table', 'shop crane', 'engine hoist', 'platform truck', 'drum truck'],
   'Paint Sprayers': ['paint sprayer', 'sprayer', 'airless', 'paint equipment', 'paint'],
   'Plumbing Tools': ['plumbing tool', 'plumbing equipment', 'pipe tool'],
   'Concrete & Masonry': ['concrete tool', 'masonry tool', 'concrete', 'rotary hammer', 'sds'],
@@ -100,11 +104,34 @@ export function parseRules(input, vocab = {}) {
   const today = vocab.today || todayISO();
   const spec = {};
   const hits = [];
-  let t = ' ' + String(input).toLowerCase().replace(/[’`]/g, "'").replace(/[^a-z0-9$.,'&%\- ]+/g, ' ').replace(/\s+/g, ' ') + ' ';
+  let t = ' ' + String(input).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[’`]/g, "'").replace(/[^a-z0-9$.,'&%\- ]+/g, ' ').replace(/\s+/g, ' ') + ' ';
   const take = (re, fn) => { t = t.replace(re, (...m) => { const r = fn(...m); if (r !== false) { hits.push(m[0].trim()); return ' '; } return m[0]; }); };
 
+  // 0. rep activity: "haven't called in 30 days", "no contact in 6 weeks"
+  take(new RegExp(`\\b(?:haven't|have not|hasn't|has not|not|no|didn't|did not|without(?: a)?)\\s+(?:been\\s+)?(?:called|contacted|talked to|touched|visited|reached|heard from|call|calls|contact|touch|touches|visit|visits|activity|activities)(?:\\s+(?:with|from|by us))?\\s+(?:in|for|within)\\s+(?:the\\s+)?(?:last\\s+|past\\s+|over\\s+)?${N}?\\s*(day|week|month|year)s?\\b`, 'g'), (_, n, u) => { spec.noTouchDays = toDays(n, u); });
+  take(/\b(?:never|not) (?:been )?(?:called|contacted|touched|visited)\b|\bno touches?\b|\bnobody(?:'s| has) called\b/g, () => { spec.noTouchDays = spec.noTouchDays || 60; });
+
+  // 0b. performance segments
+  take(/\b(grow(?:ing|ers?|th)|increasing|trending up|up and coming)\b/g, () => { (spec.segments ||= []).push('grower'); });
+  take(/\b(shrink(?:ing|ers?)|declin(?:ing|ers?)|trending down|dropping|falling off)\b/g, () => { (spec.segments ||= []).push('shrinker'); });
+  take(/\b(steady|stable|consistent)\b(?=\s+(?:customers|accounts|buyers|ones))/g, () => { (spec.segments ||= []).push('steady'); });
+  take(/\bnew (?:customers|accounts)\b/g, () => { (spec.segments ||= []).push('new'); });
+
+  // 0c. "down 50%", "down big", "spend dropped", "up 30%"
+  take(/\b(?:spend(?:ing)?\s+)?(?:is\s+|are\s+)?(?:down|dropped|fell|off)\s+(?:by\s+)?(?:more than\s+|over\s+|at least\s+)?(\d+)\s*(?:%|percent)/g, (_, n) => { spec.dropPct = Number(n); });
+  take(/\b(?:spend(?:ing)?\s+)?(?:is\s+|are\s+)?(?:up|grew|jumped)\s+(?:by\s+)?(?:more than\s+|over\s+|at least\s+)?(\d+)\s*(?:%|percent)/g, (_, n) => { spec.upPct = Number(n); });
+  take(/\b(?:down big|big drop|dropped off|way down|fell off a cliff|spend(?:ing)? (?:is )?down|down a lot)\b/g, () => { spec.dropPct = spec.dropPct || 50; });
+
+  // 0d. firsts: "bought a new brand for the first time", "first-time generator buyers"
+  take(/\bnew (brand|category|sku|product|line)s?\b/g, (_, w) => { spec.firstTime = w === 'brand' ? 'brand' : w === 'category' || w === 'line' ? 'category' : 'product'; });
+  take(/\b(?:for the )?first[- ]time\b|\bfirst ever\b|\bnever bought (?:it|that|one) before\b/g, () => { spec.firstTime = spec.firstTime || 'auto'; });
+
+  // big orders: "orders over $3k", "big order"
+  take(/\b(?:an? )?(?:order|orders|invoice|ticket)s? (?:over|above|of at least|bigger than|larger than)\s*\$?\s?(\d[\d,]*)\s*(k)?/g, (_, n, k) => { spec.bigOrder = Number(n.replace(/,/g, '')) * (k ? 1000 : 1); });
+  take(/\bbig (?:order|ticket|purchase)s?\b/g, () => { spec.bigOrder = spec.bigOrder || 2500; });
+
   // 1. "hasn't bought anything in 90 days" / "inactive for 6 months" → lapsed filter
-  take(new RegExp(`\\b(?:haven't|have not|hasn't|has not|not|no|didn't|did not|without)\\s+(?:any\\s+)?(?:bought|purchased|ordered|buy|purchase|order|purchases|orders|activity)(?:\\s+anything)?\\s+(?:in|for|within)\\s+(?:the\\s+)?(?:last\\s+|past\\s+|over\\s+)?${N}?\\s*(day|week|month|year|quarter)s?\\b`, 'g'),
+  take(new RegExp(`\\b(?:haven't|have not|hasn't|has not|not|no|didn't|did not|without)\\s+(?:any\\s+)?(?:bought|purchased|ordered|buy|purchase|order|purchases|orders)(?:\\s+anything)?\\s+(?:in|for|within)\\s+(?:the\\s+)?(?:last\\s+|past\\s+|over\\s+)?${N}?\\s*(day|week|month|year|quarter)s?\\b`, 'g'),
     (_, n, u) => { spec.inactiveDays = toDays(n, u); });
   take(new RegExp(`\\b(?:inactive|lapsed|dormant|quiet|gone quiet)\\s+(?:for\\s+)?(?:over\\s+|more than\\s+|at least\\s+)?${N}\\+?\\s*(day|week|month|year)s?\\b`, 'g'), (_, n, u) => { spec.inactiveDays = toDays(n, u); });
   take(/\b(?:haven't|have not|hasn't|has not|not)\s+(?:bought|purchased|ordered)(?:\s+anything)?\s+(?:recently|lately)\b/g, () => { spec.inactiveDays = 90; });
@@ -145,11 +172,12 @@ export function parseRules(input, vocab = {}) {
   const windowOf = (part, onSince, onUntil) => {
     let p = part;
     const tk = (re, fn) => { p = p.replace(re, (...m) => { fn(...m); hits.push(m[0].trim()); return ' '; }); };
-    tk(new RegExp(`\\b(?:in|within|during|over|for)?\\s*(?:the\\s+)?(?:last|past|previous)\\s+${N}?\\s*(day|week|month|year|quarter)s?\\b`, 'g'), (_, n, u) => onSince(addDays(today, -toDays(n, u))));
+    tk(new RegExp(`\\b(?:in|within|during|over|for)?\\s*(?:the\\s+)?(?:last|past|previous)\\s+${N}?\\s*(day|week|month|year|quarter)s?\\b`, 'g'), (_, n, u) => onSince(addDays(today, -toDays(n, u)), toDays(n, u)));
+    tk(/\b(?:this|last|past) week\b/g, () => onSince(addDays(today, -7), 7));
     tk(/\b(?:this|the current) year\b|\bytd\b|\byear to date\b/g, () => onSince(today.slice(0, 4) + '-01-01'));
     tk(/\blast year\b/g, () => { const y = Number(today.slice(0, 4)) - 1; onSince(`${y}-01-01`); onUntil(`${y}-12-31`); });
     tk(/\bthis month\b/g, () => onSince(today.slice(0, 8) + '01'));
-    tk(/\b(?:this|the last) quarter\b/g, () => onSince(addDays(today, -91)));
+    tk(/\b(?:this|the last) quarter\b/g, () => onSince(addDays(today, -91), 91));
     tk(/\b(?:in|during)\s+(20\d\d)\b/g, (_, y) => { onSince(`${y}-01-01`); onUntil(`${y}-12-31`); });
     tk(/\bsince\s+(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?(?:\s+(20\d\d))?/g, (_, mo, y) => {
       const mi = MONTHS.indexOf(mo); let yr = y ? Number(y) : Number(today.slice(0, 4));
@@ -157,10 +185,10 @@ export function parseRules(input, vocab = {}) {
       onSince(toISO(new Date(yr, mi, 1)));
     });
     tk(/\bsince\s+(20\d\d)\b/g, (_, y) => onSince(`${y}-01-01`));
-    tk(/\brecent(?:ly)?\b/g, () => onSince(addDays(today, -90)));
+    tk(/\brecent(?:ly)?\b/g, () => onSince(addDays(today, -90), 90));
     return p;
   };
-  inc = windowOf(inc, (d) => { spec.since = d; }, (d) => { spec.until = d; });
+  inc = windowOf(inc, (d, rel) => { if (rel) spec.withinDays = rel; else spec.since = d; }, (d) => { spec.until = d; });
   exc = windowOf(exc, (d) => { spec.excludeSince = d; }, () => {});
 
   // 7. quantity ("more than 5 compressors", "3 or more")
@@ -187,6 +215,14 @@ export function parseRules(input, vocab = {}) {
   scan(inc, 'include');
   scan(exc, 'exclude');
 
+  // Windows belong to the behaviour when there is one.
+  if (spec.firstTime) {
+    if (spec.firstTime === 'auto') spec.firstTime = spec.brands ? 'brand' : spec.categories ? 'category' : spec.productTerms ? 'product' : 'brand';
+    if (spec.withinDays) { spec.firstWithinDays = spec.withinDays; delete spec.withinDays; }
+    if (spec.since) { spec.firstWithinDays = Math.max(1, Math.round((Date.parse(today) - Date.parse(spec.since)) / 864e5)); delete spec.since; }
+  }
+  if ((spec.dropPct || spec.upPct) && spec.withinDays) { spec.dropWindow = spec.withinDays; delete spec.withinDays; }
+  if (spec.inactiveDays && spec.segments && spec.segments.includes('lapsed')) delete spec.segments;
   // A product term that already implies a category makes the broad category redundant.
   for (const k of Object.keys(spec)) if (Array.isArray(spec[k])) spec[k] = [...new Set(spec[k])];
   return { spec, understood: hits.filter(Boolean) };
@@ -195,10 +231,12 @@ export function parseRules(input, vocab = {}) {
 export const EXAMPLES = [
   'Customers who bought Milwaukee products',
   'All customers who bought air compressors',
-  'Milwaukee buyers who never bought a compressor',
-  'Electricians within 10 miles',
-  'Welding customers in the last 6 months',
-  "Haven't purchased anything in 90 days",
+  'Bought a new brand for the first time this week',
+  'Spend down 50% in the last 30 days',
+  'Growing accounts within 10 miles',
+  'Landscapers who never bought a pressure washer',
+  "Tier A accounts we haven't called in 30 days",
+  'Generator buyers in the last 6 months',
   'Top 10 DeWalt customers',
-  'Tier A accounts that spent over $25k this year',
+  'Material handling buyers within 25 miles',
 ];

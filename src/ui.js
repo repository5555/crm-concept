@@ -69,6 +69,24 @@ const P = {
   expand: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
   chevron: '<path d="m9 6 6 6-6 6"/>',
   eye: '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/>',
+  chat: '<path d="M4 5h16v11H9l-5 4V5Z"/><path d="M8 9.5h8M8 12.5h5"/>',
+  truck: '<path d="M2.5 6h11v10h-11zM13.5 9.5h4l3 3.2V16h-7"/><circle cx="6.5" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/>',
+  note: '<path d="M5 3.5h10l4 4v13H5z"/><path d="M14.5 3.5v4.5H19M8.5 12h7M8.5 15.5h5"/>',
+  inbox: '<path d="M3.5 13.5 6 5h12l2.5 8.5V19h-17z"/><path d="M3.5 13.5h5l1.2 2.5h4.6l1.2-2.5h5"/>',
+  tag: '<path d="M3.5 12.2V4h8.2l8.8 8.8-8.2 8.2z"/><circle cx="8" cy="8.5" r="1.6"/>',
+  mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/>',
+  pulse: '<path d="M3 13h4l2.5-6 4 11 2.5-5H21"/>',
+  up: '<path d="M6 15l6-6 6 6"/>',
+  down: '<path d="M6 9l6 6 6-6"/>',
+  flat: '<path d="M5 12h14M15 8l4 4-4 4"/>',
+  sparkle: '<path d="M12 3.5l1.9 5.1 5.1 1.9-5.1 1.9L12 17.5l-1.9-5.1L5 10.5l5.1-1.9z"/><path d="M19 16v4M17 18h4"/>',
+  bell: '<path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>',
+  clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+  more: '<circle cx="5.5" cy="12" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/><circle cx="18.5" cy="12" r="1.3" fill="currentColor"/>',
+  square: '<rect x="4.5" y="4.5" width="15" height="15" rx="2.5"/>',
+  checksq: '<rect x="4.5" y="4.5" width="15" height="15" rx="2.5"/><path d="m8.5 12.2 2.5 2.5 4.8-5"/>',
+  activity: '<path d="M4 6h3M4 12h3M4 18h3M10 6h10M10 12h10M10 18h6"/>',
+  log: '<path d="M12 5v14M5 12h14"/><circle cx="12" cy="12" r="9.5"/>',
 };
 export function icon(name, cls = '') {
   return `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[name] || ''}</svg>`;
@@ -111,11 +129,10 @@ export function ago(s) {
 }
 export const miles = (m) => (m < 10 ? m.toFixed(1) : Math.round(m)) + ' mi';
 export const initials = (s) => s.replace(/[^A-Za-z ]/g, ' ').split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join('');
-const AV = ['#ff6b35', '#f59e0b', '#10b981', '#06b6d4', '#3b82f6', '#8b5cf6', '#ec4899', '#ef4444', '#14b8a6', '#6366f1', '#84cc16', '#f97316'];
+const AV = ['#e2582c', '#d99a00', '#2f9e5b', '#1f8fa6', '#3b6fd1', '#7a5bd6', '#c2477f', '#c43c32', '#1c9488', '#5262c9', '#6f9a1c', '#b8642a'];
 export function hue(s) { let x = 0; for (const c of s) x = (x * 31 + c.charCodeAt(0)) >>> 0; return AV[x % AV.length]; }
 export function avatar(name, cls = '') {
-  const c = hue(name);
-  return h('div', { class: 'avatar ' + cls, style: `background:linear-gradient(135deg, ${c}, ${c}bb)` }, initials(name));
+  return h('div', { class: 'avatar ' + cls, style: `--av:${hue(name)}` }, initials(name));
 }
 
 // Brand colours used for chips and map markers.
@@ -124,6 +141,8 @@ export const BRAND_COLORS = {
   Quincy: '#2e7d32', 'California Air Tools': '#1e88e5', 'Campbell Hausfeld': '#d32f2f', Bostitch: '#ffb300', 'Lincoln Electric': '#d22630',
   Miller: '#0b5fa5', Graco: '#3b5ba5', 'Klein Tools': '#f28c28', Stanley: '#ffcc00', Ridgid: '#e65100', Generac: '#ff7a00', Honda: '#cc0000',
   '3M': '#ff0000', 'Simpson Strong-Tie': '#3c8d2f', Diablo: '#d81b60', Norton: '#1565c0',
+  'Simpson Cleaning': '#0057a8', 'Kärcher': '#ffd400', Champion: '#c8a200', Vestil: '#2b4c9a', Magliner: '#8a8f99', 'Harper Trucks': '#d0342c',
+  'Little Giant': '#1d6f42', Wesco: '#e86b1c',
 };
 export const brandColor = (b) => BRAND_COLORS[b] || '#8a93a6';
 export const brandChip = (b, extra) => h('span', { class: 'chip' }, h('span', { class: 'sw', style: { background: brandColor(b) } }), b, extra ? h('span', { class: 'faint' }, extra) : null);
@@ -131,12 +150,51 @@ export const STATUS_LABEL = { active: 'Active', cooling: 'Cooling', lapsed: 'Lap
 export const statusChip = (s) => h('span', { class: 'chip ' + ({ active: 'good', cooling: 'warn', lapsed: 'bad', new: 'info' }[s]) }, h('span', { class: 'dot ' + s, style: 'box-shadow:none;width:6px;height:6px' }), STATUS_LABEL[s]);
 
 // ---------- toast ----------
-export function toast(msg, iconName = 'check') {
+export function toast(msg, iconName = 'check', action = null) {
   const root = document.getElementById('toast-root');
-  const t = h('div', { class: 'toast' }, ic(iconName), msg);
+  const t = h('div', { class: 'toast' }, ic(iconName), h('span', null, msg),
+    action ? h('button', { class: 'toast-act', onclick: () => { t.remove(); action.run(); } }, action.label) : null);
   root.append(t);
-  setTimeout(() => { t.style.transition = 'opacity .3s, transform .3s'; t.style.opacity = '0'; t.style.transform = 'translateY(6px)'; }, 2400);
-  setTimeout(() => t.remove(), 2800);
+  const life = action ? 5200 : 2400;
+  setTimeout(() => { t.style.transition = 'opacity .3s, transform .3s'; t.style.opacity = '0'; t.style.transform = 'translateY(6px)'; }, life);
+  setTimeout(() => t.remove(), life + 400);
+}
+
+// ---------- time helpers for activities + to-dos ----------
+const DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+export function fmtTime(at) {
+  if (!at || at.length < 16) return '';
+  let hh = Number(at.slice(11, 13)); const mm = at.slice(14, 16);
+  const ap = hh >= 12 ? 'PM' : 'AM'; hh = hh % 12 || 12;
+  return `${hh}:${mm} ${ap}`;
+}
+export function fmtWhen(at) {
+  const day = at.slice(0, 10);
+  const d = daysBetween(day, todayISO());
+  const t = fmtTime(at);
+  if (d === 0) return `Today ${t}`;
+  if (d === 1) return `Yesterday ${t}`;
+  if (d > 1 && d < 7) return `${DOW[parseDate(day).getDay()]} ${t}`;
+  return fmtDate(day, d > 300);
+}
+export function dueLabel(due) {
+  const d = daysBetween(todayISO(), due);
+  if (d < 0) return { t: `${-d}d overdue`, k: 'over' };
+  if (d === 0) return { t: 'Today', k: 'today' };
+  if (d === 1) return { t: 'Tomorrow', k: 'soon' };
+  if (d < 7) return { t: DOW[parseDate(due).getDay()], k: 'week' };
+  return { t: fmtDate(due, false), k: 'later' };
+}
+
+// ---------- tags + performance chips ----------
+export const TAG_COLORS = ['blue', 'orange', 'aqua', 'yellow', 'magenta', 'green', 'violet', 'red', 'gray'];
+export const tagChip = (t, opts = {}) => h(opts.onclick ? 'button' : 'span', { class: 'tag' + (opts.sm ? ' sm' : '') + (opts.on ? ' on' : ''), style: `--tg:var(--c-${t.color || 'gray'})`, onclick: opts.onclick || null, title: t.about || null }, t.name, opts.count != null ? h('b', null, opts.count) : null);
+const SEG_ICON = { grower: 'up', steady: 'flat', shrinker: 'down', new: 'sparkle', lapsed: 'x' };
+const SEG_LABEL = { grower: 'Growing', steady: 'Steady', shrinker: 'Shrinking', new: 'New', lapsed: 'Lapsed' };
+export function segChip(seg, change) {
+  const showPct = change != null && ['grower', 'steady', 'shrinker'].includes(seg);
+  return h('span', { class: 'seg-chip s-' + seg, title: 'Last 6 months vs the same months a year ago' }, ic(SEG_ICON[seg]), SEG_LABEL[seg],
+    showPct ? h('span', { class: 'pct' }, `${change > 0 ? '+' : change < 0 ? '−' : ''}${Math.abs(Math.round(change * 100))}%`) : null);
 }
 
 // ---------- overlays: drawer + modal ----------

@@ -7,6 +7,7 @@ import { EXAMPLES } from '../nlq/rules.js';
 import { dataTable } from './table.js';
 import { openAccount } from './records.js';
 import { go } from '../router.js';
+import { micButton } from '../voice.js';
 
 export const critChips = (spec) => describe(spec).map((c) => h('span', { class: 'chip ' + c.k }, c.t));
 
@@ -39,7 +40,7 @@ export function listsIndexView(root) {
   const hero = h('div', { class: 'ask-hero' },
     h('h2', null, 'Ask for a list'),
     h('p', null, 'Describe the customers you want in plain English. Ironside builds a live list you can map, open and export.'),
-    h('div', { class: 'ask-box' }, h('span', { style: 'display:contents', html: icon('magic') }), input, h('button', { class: 'btn primary', onclick: () => input.value.trim() && buildList(input.value.trim()) }, 'Build list', ic('arrow'))),
+    h('div', { class: 'ask-box' }, h('span', { style: 'display:contents', html: icon('magic') }), input, micButton(input, { title: 'Say it', onFinal: () => updatePreview() }), h('button', { class: 'btn primary', onclick: () => input.value.trim() && buildList(input.value.trim()) }, 'Build list', ic('arrow'))),
     preview,
     h('div', { class: 'examples' }, EXAMPLES.map((ex) => h('button', { onclick: () => { input.value = ex; updatePreview(); input.focus(); } }, ex))));
 

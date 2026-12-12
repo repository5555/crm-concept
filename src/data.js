@@ -1,28 +1,38 @@
 // In-browser data store. Loads the generated seed once, keeps edits in
-// localStorage, and computes per-account purchase metrics.
+// localStorage, and computes per-account purchase + performance metrics.
 
-import { STORE } from './config.js';
+import { STORE, REPS } from './config.js';
 import { todayISO, daysBetween, addDays, parseDate } from './ui.js';
 
-const KEY = 'ironside-crm-v1';
+const KEY = 'ironside-crm-v2';
 const listeners = new Set();
-export const db = { products: [], accounts: [], contacts: [], leads: [], opportunities: [], lists: [], asOf: null };
+export const db = {
+  products: [], accounts: [], contacts: [], leads: [], opportunities: [], lists: [],
+  activities: [], tasks: [], tags: [], alertState: {}, asOf: null,
+};
 export const productBySku = new Map();
 let metricsCache = new Map();
+let touchIndex = null;
+let version = 0;
+export const dataVersion = () => version;
 
 export function onChange(fn) { listeners.add(fn); return () => listeners.delete(fn); }
-function emit(kind) { metricsCache = new Map(); for (const fn of listeners) fn(kind); }
+function emit(kind) { version++; metricsCache = new Map(); touchIndex = null; for (const fn of listeners) fn(kind); }
 
 export async function loadData() {
   let saved = null;
   try { saved = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch { saved = null; }
-  if (saved && saved.version === 1) {
+  if (saved && saved.version === 2) {
     Object.assign(db, saved.data);
   } else {
     const res = await fetch('/data/seed.json');
     const seed = await res.json();
-    Object.assign(db, { products: seed.products, accounts: seed.accounts, contacts: seed.contacts, leads: seed.leads, opportunities: seed.opportunities, lists: seed.lists, asOf: seed.meta.asOf });
+    Object.assign(db, {
+      products: seed.products, accounts: seed.accounts, contacts: seed.contacts, leads: seed.leads, opportunities: seed.opportunities,
+      lists: seed.lists, activities: seed.activities || [], tasks: seed.tasks || [], tags: seed.tags || [], alertState: {}, asOf: seed.meta.asOf,
+    });
   }
+  db.alertState ||= {};
   shiftDatesToToday();
   productBySku.clear();
   for (const p of db.products) productBySku.set(p.sku, p);
@@ -35,7 +45,7 @@ function shiftDatesToToday() {
   const today = todayISO();
   const delta = db.asOf ? daysBetween(db.asOf, today) : 0;
   if (delta <= 0) { db.asOf = db.asOf || today; return; }
-  const sh = (s) => (s ? addDays(s, delta) : s);
+  const sh = (s) => (s ? addDays(s.slice(0, 10), delta) + s.slice(10) : s);
   for (const a of db.accounts) {
     a.createdAt = sh(a.createdAt);
     if (a.enrichment) a.enrichment.updatedAt = sh(a.enrichment.updatedAt);
@@ -45,6 +55,9 @@ function shiftDatesToToday() {
   for (const l of db.leads) l.createdAt = sh(l.createdAt);
   for (const o of db.opportunities) { o.closeDate = sh(o.closeDate); o.createdAt = sh(o.createdAt); }
   for (const l of db.lists) l.createdAt = sh(l.createdAt);
+  for (const x of db.activities) x.at = sh(x.at);
+  for (const t of db.tasks) { t.due = sh(t.due); t.doneAt = sh(t.doneAt); t.createdAt = sh(t.createdAt); }
+  for (const v of Object.values(db.alertState)) v.at = sh(v.at);
   db.asOf = today;
 }
 
@@ -52,13 +65,19 @@ let saveTimer;
 function persist() {
   clearTimeout(saveTimer);
   saveTimer = setTimeout(() => {
-    try { localStorage.setItem(KEY, JSON.stringify({ version: 1, data: db })); } catch (e) { console.warn('Could not save', e); }
+    try { localStorage.setItem(KEY, JSON.stringify({ version: 2, data: db })); } catch (e) { console.warn('Could not save', e); }
   }, 150);
 }
-export function resetData() { localStorage.removeItem(KEY); location.hash = '#/map'; location.reload(); }
+export function resetData() { localStorage.removeItem(KEY); localStorage.removeItem('ironside-crm-v1'); location.hash = '#/today'; location.reload(); }
+export function touch(kind = 'misc') { persist(); emit(kind); }
+
+// ---------- who is using the app ("me") ----------
+export function me() { const v = localStorage.getItem('ironside-me'); return v === 'all' ? 'all' : REPS.includes(v) ? v : REPS[0]; }
+export function setMe(v) { localStorage.setItem('ironside-me', v); emit('me'); }
+export const mine = (owner) => me() === 'all' || owner === me();
 
 // ---------- CRUD ----------
-const PREFIX = { accounts: 'acc', contacts: 'con', leads: 'lead', opportunities: 'opp', lists: 'list' };
+const PREFIX = { accounts: 'acc', contacts: 'con', leads: 'lead', opportunities: 'opp', lists: 'list', activities: 'act', tasks: 'task', tags: 'tag' };
 export function newId(kind) {
   const nums = db[kind].map((r) => Number(String(r.id).split('_').pop()) || 0);
   return `${PREFIX[kind]}_${String(Math.max(0, ...nums) + 1).padStart(3, '0')}`;
@@ -83,6 +102,8 @@ export function remove(kind, id) {
   if (kind === 'accounts') {
     db.contacts = db.contacts.filter((c) => c.accountId !== id);
     db.opportunities = db.opportunities.filter((o) => o.accountId !== id);
+    db.activities = db.activities.filter((x) => x.accountId !== id);
+    db.tasks = db.tasks.filter((x) => x.accountId !== id);
   }
   persist(); emit(kind);
 }
@@ -92,6 +113,34 @@ export const accountOf = (rec) => (rec && rec.accountId ? get('accounts', rec.ac
 export const contactsFor = (accountId) => db.contacts.filter((c) => c.accountId === accountId).sort((a, b) => (b.primary ? 1 : 0) - (a.primary ? 1 : 0));
 export const oppsFor = (accountId) => db.opportunities.filter((o) => o.accountId === accountId);
 export const fullName = (p) => `${p.firstName} ${p.lastName}`.trim();
+
+// ---------- activities + to-dos ----------
+export const ACTIVITY_TYPES = [
+  { id: 'call', label: 'Call', icon: 'phone' },
+  { id: 'email', label: 'Email', icon: 'mail' },
+  { id: 'text', label: 'Text', icon: 'chat' },
+  { id: 'visit', label: 'Visit', icon: 'truck' },
+  { id: 'note', label: 'Note', icon: 'note' },
+];
+export const TASK_TYPES = [...ACTIVITY_TYPES.filter((t) => t.id !== 'note'), { id: 'todo', label: 'To-do', icon: 'check' }];
+export const typeMeta = (id) => [...ACTIVITY_TYPES, ...TASK_TYPES].find((t) => t.id === id) || TASK_TYPES[4];
+export const activitiesFor = ({ accountId, contactId }) => db.activities
+  .filter((x) => (contactId ? x.contactId === contactId : x.accountId === accountId))
+  .sort((a, b) => (a.at < b.at ? 1 : -1));
+export const openTasksFor = ({ accountId, contactId }) => db.tasks
+  .filter((t) => !t.done && (contactId ? t.contactId === contactId : t.accountId === accountId))
+  .sort((a, b) => (a.due < b.due ? -1 : 1));
+export function lastTouch(accountId) {
+  if (!touchIndex) {
+    touchIndex = new Map();
+    for (const x of db.activities) { const cur = touchIndex.get(x.accountId); if (!cur || x.at > cur) touchIndex.set(x.accountId, x.at); }
+  }
+  return touchIndex.get(accountId) || null;
+}
+export function nowStamp() {
+  const d = new Date();
+  return `${todayISO()}T${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+}
 
 // ---------- geo ----------
 export function milesFromStore(lat, lng) {
@@ -125,46 +174,110 @@ export function statusFor(daysSince) {
   if (daysSince == null) return 'new';
   return daysSince <= 60 ? 'active' : daysSince <= 180 ? 'cooling' : 'lapsed';
 }
+// Performance segment: how the last 6 months compare with the 6 before.
+export const SEGMENTS = [
+  { id: 'grower', label: 'Growing', short: 'Growing', icon: 'up', about: 'Last 6 months up 35%+ on the same months a year ago' },
+  { id: 'steady', label: 'Steady', short: 'Steady', icon: 'flat', about: 'Within ±35% of the same months a year ago' },
+  { id: 'shrinker', label: 'Shrinking', short: 'Shrinking', icon: 'down', about: 'Last 6 months down 35%+ on the same months a year ago' },
+  { id: 'new', label: 'New', short: 'New', icon: 'sparkle', about: 'First order in the last 6 months' },
+  { id: 'lapsed', label: 'Lapsed', short: 'Lapsed', icon: 'x', about: 'No order in 6+ months' },
+];
+export const segmentMeta = (id) => SEGMENTS.find((s) => s.id === id) || SEGMENTS[1];
+
+const MONTHS_BACK = 24;
+/** First day of the month `k` months before the current one (k=0 → this month). */
+export function monthStart(k, today = todayISO()) {
+  const d = parseDate(today); d.setDate(1); d.setMonth(d.getMonth() - k);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-01`;
+}
+
 export function metrics(a) {
   let m = metricsCache.get(a.id);
   if (m) return m;
   const today = todayISO();
-  const yearAgo = addDays(today, -365);
-  let lifetime = 0, spend12 = 0, lastDate = null, units = 0;
+  const d30 = addDays(today, -30), d210 = addDays(today, -210), d183 = addDays(today, -183), d365 = addDays(today, -365), d548 = addDays(today, -548);
+  // Trend compares the last 6 months with the same 6 months a year earlier
+  // (so the winter slowdown doesn't look like decline). Younger accounts
+  // compare with the 6 months just before.
+  const firstOrder = a.orders.reduce((x, o) => (!x || o.date < x ? o.date : x), null);
+  const yoy = firstOrder && firstOrder <= d548;
+  let prevLo = yoy ? d548 : d365, prevHi = yoy ? addDays(today, -365) : d183;
+  const firstMonth = monthStart(MONTHS_BACK - 1, today);
+  let lifetime = 0, spend12 = 0, lastDate = null, firstDate = null, units = 0, recent6 = 0, prior6 = 0, last30 = 0, usualBase = 0;
   const brands = new Map(), cats = new Map(), prods = new Map();
-  for (const o of a.orders) {
+  const firstBrand = new Map(), firstCat = new Map(), firstSku = new Map();
+  const monthly = new Array(MONTHS_BACK).fill(0);
+  const ordersSorted = a.orders.slice().sort((x, y) => (x.date < y.date ? -1 : 1));
+  // For the trend, cap one-off big-ticket orders so a single compressor
+  // doesn't make an account look like it's booming.
+  const totals = ordersSorted.map((o) => o.items.reduce((s, it) => s + it.qty * it.price, 0)).sort((x, y) => x - y);
+  const capAt = totals.length ? Math.max(500, totals[Math.floor(totals.length / 2)] * 2.5) : Infinity;
+  let trendRecent = 0, trendPrior = 0;
+  for (const o of ordersSorted) {
     if (!lastDate || o.date > lastDate) lastDate = o.date;
+    if (!firstDate || o.date < firstDate) firstDate = o.date;
+    let tot = 0;
     for (const it of o.items) {
-      const p = productBySku.get(it.sku) || { name: it.sku, brand: 'Other', category: 'Other' };
+      const p = productBySku.get(it.sku) || { name: it.sku, brand: 'Other', category: 'Other', sku: it.sku };
       const amt = it.qty * it.price;
+      tot += amt;
       lifetime += amt; units += it.qty;
-      if (o.date >= yearAgo) spend12 += amt;
       bump(brands, p.brand, amt, it.qty, o.date);
       bump(cats, p.category, amt, it.qty, o.date);
       const e = bump(prods, it.sku, amt, it.qty, o.date); e.product = p;
+      // consumables (detergent, blades) don't count as "trying a new brand/category"
+      if (!p.consumable && !firstBrand.has(p.brand)) firstBrand.set(p.brand, o.date);
+      if (!p.consumable && !firstCat.has(p.category)) firstCat.set(p.category, o.date);
+      if (!firstSku.has(it.sku)) firstSku.set(it.sku, o.date);
+    }
+    if (o.date >= d365) spend12 += tot;
+    if (o.date >= d183) { recent6 += tot; trendRecent += Math.min(tot, capAt); } else if (o.date >= prevLo && o.date < prevHi) { prior6 += tot; trendPrior += Math.min(tot, capAt); }
+    if (o.date >= d30) last30 += tot; else if (o.date >= d210) usualBase += tot;
+    if (o.date >= firstMonth) {
+      const d = parseDate(o.date), t = parseDate(today);
+      const k = (t.getFullYear() - d.getFullYear()) * 12 + (t.getMonth() - d.getMonth());
+      if (k >= 0 && k < MONTHS_BACK) monthly[MONTHS_BACK - 1 - k] += tot;
     }
   }
   const sortV = (map) => [...map.entries()].map(([key, v]) => ({ key, ...v })).sort((x, y) => y.spend - x.spend);
   const daysSince = lastDate ? daysBetween(lastDate, today) : null;
+  const change = trendPrior > 0 ? (trendRecent - trendPrior) / trendPrior : null;
+  let segment;
+  if (!firstDate || daysBetween(firstDate, today) <= 183) segment = 'new';
+  else if (daysSince > 183) segment = 'lapsed';
+  else if (change == null || change >= 0.35) segment = 'grower';
+  else if (change <= -0.35) segment = 'shrinker';
+  else segment = 'steady';
+  const usual30 = usualBase / 6;
   m = {
-    lifetime, spend12, lastDate, daysSince, units,
+    lifetime, spend12, lastDate, firstDate, daysSince, units, recent6, prior6, change, segment, last30, usual30,
+    drop: usual30 > 0 ? 1 - last30 / usual30 : null,
     status: statusFor(daysSince),
     orderCount: a.orders.length,
     brands: sortV(brands), categories: sortV(cats), products: sortV(prods),
+    firstBrand, firstCat, firstSku, monthly,
     distance: milesFromStore(a.lat, a.lng),
+    lastTouch: lastTouch(a.id),
   };
   metricsCache.set(a.id, m);
   return m;
 }
 function bump(map, key, amt, qty, date) {
   let e = map.get(key);
-  if (!e) { e = { spend: 0, qty: 0, last: date, orders: 0 }; map.set(key, e); }
+  if (!e) { e = { spend: 0, qty: 0, last: date, first: date, orders: 0 }; map.set(key, e); }
   e.spend += amt; e.qty += qty; e.orders++;
   if (date > e.last) e.last = date;
+  if (date < e.first) e.first = date;
   return e;
 }
 export const orderTotal = (o) => o.items.reduce((s, it) => s + it.qty * it.price, 0);
 export const sortedOrders = (a) => a.orders.slice().sort((x, y) => (x.date < y.date ? 1 : -1));
+/** Calendar labels for the monthly series (oldest → newest). */
+export function monthLabels(n = MONTHS_BACK) {
+  const out = [];
+  for (let k = n - 1; k >= 0; k--) out.push(monthStart(k));
+  return out;
+}
 
 export const INDUSTRIES = ['Electrical Contractor', 'Plumbing & HVAC', 'General Contractor', 'Auto Repair', 'Fleet Maintenance', 'Metal Fabrication', 'Roofing', 'Landscaping', 'Property Management', 'Manufacturing', 'Painting Contractor', 'Concrete & Masonry', 'Remodeling & Carpentry', 'Public Works', 'School Facilities', 'Farm & Agriculture', 'Auto Body & Collision', 'Excavation & Site Work'];
 export const STAGES = ['Prospecting', 'Qualification', 'Quote Sent', 'Negotiation', 'Closed Won', 'Closed Lost'];

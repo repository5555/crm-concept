@@ -1,6 +1,6 @@
 // App shell: navigation, routing, keyboard shortcuts, theme.
-import { h, ic, icon, closeTop, hasOverlay, rerenderDrawer, openModal, confirmDialog } from './ui.js';
-import { loadData, db, onChange, resetData, metrics } from './data.js';
+import { h, ic, icon, closeTop, hasOverlay, rerenderDrawer, openModal, confirmDialog, todayISO } from './ui.js';
+import { loadData, db, onChange, resetData, metrics, me, mine } from './data.js';
 import { STORE } from './config.js';
 import { parseHash, onRoute, go } from './router.js';
 import { interpretSync } from './nlq/index.js';
@@ -9,16 +9,31 @@ import { accountsView, contactsView, leadsView, oppsView } from './views/entitie
 import { listsIndexView, listDetailView } from './views/lists.js';
 import { openPalette, paletteOpen } from './palette.js';
 import { openForm } from './views/forms.js';
-import { openAccount, openContact, openLead, openOpp } from './views/records.js';
+import { openAccount, openContact, openLead, openOpp, drawerContext } from './views/records.js';
+import { todayView, activityView, openLog, registerOpeners } from './views/activity.js';
+import { tagsView, registerTagOpeners } from './views/tags.js';
+import { pulseView, registerPulseOpeners } from './views/pulse.js';
+import { openAlerts } from './tags.js';
+import { closeDrawer } from './ui.js';
+
+registerOpeners({ account: openAccount, contact: openContact });
+registerTagOpeners(openAccount);
+registerPulseOpeners(openAccount);
 
 const NAV = [
-  { id: 'map', label: 'Map', icon: 'map', key: 'm', title: 'Territory map' },
-  { id: 'accounts', label: 'Accounts', icon: 'building', key: 'a', count: () => db.accounts.length },
+  { id: 'today', label: 'Today', icon: 'inbox', key: 't', title: 'My queue', count: () => db.tasks.filter((t) => !t.done && mine(t.owner) && t.due <= todayISO()).length + openAlerts(me()).length, hot: true },
+  { id: 'activity', label: 'Activity', icon: 'activity', key: 'y', title: 'Activity log' },
+  { id: 'map', label: 'Map', icon: 'map', key: 'm', title: 'Territory map', group: 'Territory' },
+  { id: 'pulse', label: 'Pulse', icon: 'pulse', key: 'p', title: 'Pulse' },
+  { id: 'accounts', label: 'Accounts', icon: 'building', key: 'a', count: () => db.accounts.length, group: 'Records' },
   { id: 'contacts', label: 'Contacts', icon: 'users', key: 'c', count: () => db.contacts.length },
   { id: 'leads', label: 'Leads', icon: 'funnel', key: 'l', count: () => db.leads.filter((l) => !['Converted', 'Unqualified'].includes(l.status)).length },
   { id: 'opportunities', label: 'Opportunities', short: 'Deals', icon: 'target', key: 'o', count: () => db.opportunities.filter((o) => !o.stage.startsWith('Closed')).length },
+  { id: 'tags', label: 'Tags', icon: 'tag', key: 'g', count: () => db.tags.length, group: 'Segments' },
   { id: 'lists', label: 'Lists', icon: 'list', key: 's', count: () => db.lists.length },
 ];
+const TABS = ['today', 'map', 'accounts', 'pulse'];
+let moreOpen = false;
 const NEW_KIND = { accounts: 'accounts', contacts: 'contacts', leads: 'leads', opportunities: 'opportunities' };
 const OPENERS = { accounts: openAccount, contacts: openContact, leads: openLead, opportunities: openOpp };
 
@@ -29,11 +44,12 @@ function renderSidebar(route) {
   const side = $('sidebar');
   side.replaceChildren(
     h('div', { class: 'brand' },
-      h('div', { class: 'brand-mark', html: '<svg width="16" height="16" viewBox="0 0 32 32"><path d="M8 25V7h5v18zM15 25l5-18h5l-5 18z" fill="#0a0c10"/></svg>' }),
-      h('div', { class: 'brand-text' }, h('div', { class: 'brand-name' }, STORE.short, h('span', { style: 'color:var(--accent)' }, ' CRM')), h('div', { class: 'brand-sub' }, 'Tool & Supply'))),
-    ...NAV.map((n) => h('a', { class: 'nav-item' + (route.view === n.id ? ' active' : ''), href: '#/' + n.id, title: n.label },
+      h('div', { class: 'brand-mark', html: MARK }),
+      h('div', { class: 'brand-text' }, h('div', { class: 'brand-name' }, 'IRONSIDE'), h('div', { class: 'brand-sub' }, 'Tool & Supply · Columbus'))),
+    h('button', { class: 'btn primary log-btn', onclick: () => openLog(drawerOpen() ? drawerContext : {}) }, ic('log'), 'Log activity', h('kbd', null, 'L')),
+    ...NAV.flatMap((n) => [n.group ? h('div', { class: 'nav-label' }, n.group) : null, h('a', { class: 'nav-item' + (route.view === n.id ? ' active' : ''), href: '#/' + n.id, title: n.label },
       h('span', { class: 'ico', style: 'display:contents', html: icon(n.icon) }), h('span', null, n.label),
-      h('kbd', { class: 'hint' }, 'G ' + n.key.toUpperCase()), n.count ? h('span', { class: 'count' }, n.count()) : null)),
+      h('kbd', { class: 'hint' }, 'G ' + n.key.toUpperCase()), n.count ? (() => { const c = n.count(); return c || !n.hot ? h('span', { class: 'count' + (n.hot && c ? ' hot' : '') }, c) : null; })() : null)]).filter(Boolean),
     db.lists.length ? h('div', { class: 'nav-label' }, 'Saved lists') : null,
     ...db.lists.slice(0, 6).map((l) => h('a', { class: 'nav-item nav-list-item' + (route.view === 'lists' && route.param === l.id ? ' active' : ''), href: `#/lists/${l.id}` }, h('span', { class: 'dot' }), h('span', { style: 'overflow:hidden;text-overflow:ellipsis;white-space:nowrap' }, l.name))),
     h('div', { class: 'side-foot' },
@@ -42,7 +58,29 @@ function renderSidebar(route) {
         h('button', { class: 'btn ghost sm icon', title: 'Toggle light/dark (T)', onclick: toggleTheme }, ic(document.documentElement.dataset.theme === 'dark' ? 'sun' : 'moon')),
         h('button', { class: 'btn ghost sm icon', title: 'Keyboard shortcuts (?)', onclick: showShortcuts }, ic('keyboard')),
         h('button', { class: 'btn ghost sm icon', title: 'Reset demo data', onclick: async () => { if (await confirmDialog('Reset demo data?', 'All edits, new records and lists you made will be discarded and the original demo data restored.', 'Reset')) resetData(); } }, ic('refresh')))));
-  $('tabbar').replaceChildren(...NAV.map((n) => h('a', { class: route.view === n.id ? 'active' : '', href: '#/' + n.id }, h('span', { style: 'display:contents', html: icon(n.icon) }), n.short || n.label)));
+  const tabNav = TABS.map((id) => NAV.find((n) => n.id === id));
+  const inMore = !TABS.includes(route.view);
+  $('tabbar').replaceChildren(
+    ...tabNav.slice(0, 2).map((n) => tabLink(n, route)),
+    h('button', { class: 'tab-log', 'aria-label': 'Log activity', onclick: () => openLog(drawerOpen() ? drawerContext : {}) }, ic('plus')),
+    ...tabNav.slice(2).map((n) => tabLink(n, route)),
+    h('button', { class: inMore ? 'active' : '', onclick: () => { moreOpen = !moreOpen; renderMore(route); } }, ic('more'), 'More'));
+  renderMore(route);
+}
+function tabLink(n, route) {
+  const c = n.id === 'today' ? n.count() : 0;
+  return h('a', { class: route.view === n.id ? 'active' : '', href: '#/' + n.id }, h('span', { class: 'tab-ico', html: icon(n.icon) }, c ? h('i', { class: 'badge' }, c) : null), n.short || n.label);
+}
+function renderMore(route) {
+  let sheet = document.getElementById('more-sheet');
+  if (!moreOpen) { sheet && sheet.remove(); return; }
+  if (!sheet) { sheet = h('div', { id: 'more-sheet', class: 'more-sheet' }); document.body.append(sheet); }
+  sheet.replaceChildren(h('div', { class: 'ms-scrim', onclick: () => { moreOpen = false; renderMore(route); } }),
+    h('div', { class: 'ms-panel' },
+      h('div', { class: 'ms-grid' }, NAV.filter((n) => !TABS.includes(n.id)).map((n) => h('a', { class: route.view === n.id ? 'active' : '', href: '#/' + n.id, onclick: () => { moreOpen = false; renderMore(route); } }, h('span', { style: 'display:contents', html: icon(n.icon) }), n.label))),
+      h('div', { class: 'ms-foot' },
+        h('button', { class: 'btn', onclick: () => { moreOpen = false; renderMore(route); toggleTheme(); } }, ic(document.documentElement.dataset.theme === 'dark' ? 'sun' : 'moon'), document.documentElement.dataset.theme === 'dark' ? 'Day shift' : 'Night shift'),
+        h('button', { class: 'btn ghost', onclick: async () => { moreOpen = false; renderMore(route); if (await confirmDialog('Reset demo data?', 'All edits, new records and lists you made will be discarded and the original demo data restored.', 'Reset')) resetData(); } }, ic('refresh'), 'Reset demo'))));
 }
 
 function renderTopbar(route) {
@@ -51,7 +89,8 @@ function renderTopbar(route) {
   $('topbar').replaceChildren(
     h('h1', null, list ? h('span', null, h('span', { class: 'crumb' }, 'Lists / '), list.name.length > 34 ? list.name.slice(0, 32) + '…' : list.name) : nav.title || nav.label),
     h('div', { class: 'ask-trigger', role: 'button', tabindex: '0', onclick: () => openPalette(), onkeydown: (e) => { if (e.key === 'Enter') openPalette(); } },
-      h('span', { style: 'display:contents', html: icon('magic') }), h('span', null, 'Search or ask — “customers who bought Milwaukee”'), h('kbd', null, 'Ctrl K')),
+      h('span', { style: 'display:contents', html: icon('magic') }), h('span', { class: 'at-text' }, 'Search or ask — “growing accounts within 10 miles”'), h('kbd', null, 'Ctrl K')),
+    h('button', { class: 'mic top-mic', title: 'Ask by voice (V)', 'aria-label': 'Ask by voice', onclick: () => openPalette('', { listen: true }) }, ic('mic')),
   );
 }
 
@@ -62,12 +101,16 @@ function mount(route) {
   root.scrollTop = 0;
   let view;
   switch (route.view) {
-    case 'accounts': view = accountsView(root); break;
+    case 'accounts': view = accountsView(root, route); break;
     case 'contacts': view = contactsView(root); break;
     case 'leads': view = leadsView(root); break;
     case 'opportunities': view = oppsView(root); break;
     case 'lists': view = route.param ? listDetailView(root, route.param) : listsIndexView(root); break;
-    default: route.view = 'map'; view = mapView(root, route);
+    case 'map': view = mapView(root, route); break;
+    case 'pulse': view = pulseView(root, route); break;
+    case 'tags': view = tagsView(root, route.param); break;
+    case 'activity': view = activityView(root); break;
+    default: route.view = 'today'; view = todayView(root);
   }
   current = { route, view };
   renderSidebar(route);
@@ -75,11 +118,14 @@ function mount(route) {
   document.title = `${(NAV.find((n) => n.id === route.view) || {}).label || 'CRM'} · ${STORE.short} CRM`;
 }
 
+const drawerOpen = () => !!document.querySelector('#drawer-root .drawer') && !document.querySelector('#modal-root .modal');
+const MARK = '<svg width="22" height="22" viewBox="0 0 32 32" aria-hidden="true"><path d="M4 4h24v6H19v12h9v6H4v-6h9V10H4z" fill="currentColor"/></svg>';
+
 function toggleTheme() {
   const r = document.documentElement;
   r.dataset.theme = r.dataset.theme === 'dark' ? 'light' : 'dark';
   localStorage.setItem('ironside-theme', r.dataset.theme);
-  document.querySelector('meta[name=theme-color]').content = r.dataset.theme === 'dark' ? '#0a0c10' : '#f4f5f8';
+  document.querySelector('meta[name=theme-color]').content = r.dataset.theme === 'dark' ? '#151412' : '#ECE8DF';
   window.dispatchEvent(new Event('themechange'));
   renderSidebar(current.route);
 }
@@ -87,9 +133,10 @@ function toggleTheme() {
 function showShortcuts() {
   const row = (k, d) => h('div', { style: 'display:flex;justify-content:space-between;gap:20px;padding:7px 0;border-bottom:1px solid var(--line)' }, h('span', { class: 'muted' }, d), h('span', null, k.split(' ').map((x) => h('kbd', { style: 'margin-left:4px' }, x))));
   openModal('Keyboard shortcuts', h('div', null,
-    row('Ctrl K', 'Search, jump, or ask for a list'), row('/', 'Search / ask'), row('G M', 'Go to map'), row('G A', 'Go to accounts'), row('G C', 'Go to contacts'),
+    row('L', 'Log an activity (for the open account/contact)'), row('V', 'Ask by voice'),
+    row('Ctrl K', 'Search, jump, or ask for a list'), row('/', 'Search / ask'), row('G T', 'Go to Today'), row('G Y', 'Go to activity log'), row('G P', 'Go to Pulse'), row('G G', 'Go to tags'), row('G M', 'Go to map'), row('G A', 'Go to accounts'), row('G C', 'Go to contacts'),
     row('G L', 'Go to leads'), row('G O', 'Go to opportunities'), row('G S', 'Go to lists'), row('N', 'New record (on list pages)'),
-    row('↑ ↓ / J K', 'Move through a table'), row('Enter', 'Open selected row'), row('+ − 0', 'Zoom map / back to store'), row('T', 'Toggle light / dark'), row('Esc', 'Close panel')));
+    row('↑ ↓ / J K', 'Move through a table'), row('Enter', 'Open selected row'), row('+ − 0', 'Zoom map / back to store'), row('D', 'Day / night shift (light / dark)'), row('Esc', 'Close panel')));
 }
 
 // ---------- keyboard ----------
@@ -100,7 +147,9 @@ function onKey(e) {
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openPalette(); return; }
   if (e.key === 'Escape') { if (paletteOpen()) return; if (closeTop()) { e.preventDefault(); return; } if (typing) e.target.blur(); return; }
   if (typing || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.key === 'l' && (!hasOverlay() || drawerOpen())) { e.preventDefault(); openLog(drawerOpen() ? drawerContext : {}); return; }
   if (hasOverlay()) return;
+  if (e.key === 'v') { e.preventDefault(); openPalette('', { listen: true }); return; }
   if (e.key === '/') { e.preventDefault(); openPalette(); return; }
   if (e.key === '?') { showShortcuts(); return; }
   if (e.key === 'g') { gPending = Date.now(); return; }
@@ -109,7 +158,7 @@ function onKey(e) {
     const n = NAV.find((x) => x.key === e.key.toLowerCase());
     if (n) { go(n.id); return; }
   }
-  if (e.key === 't') { toggleTheme(); return; }
+  if (e.key === 'd') { toggleTheme(); return; }
   if (e.key === 'n' && NEW_KIND[current.route.view]) { const k = NEW_KIND[current.route.view]; openForm(k, null, {}, (r) => OPENERS[k](r.id)); return; }
   if (current.view && current.view.onKey && current.view.onKey(e)) e.preventDefault();
 }

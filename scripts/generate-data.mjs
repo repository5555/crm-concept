@@ -104,6 +104,7 @@ const C = {
   PT: 'Power Tools', BAT: 'Batteries & Chargers', HT: 'Hand Tools', AC: 'Air Compressors', AT: 'Air Tools',
   WE: 'Welding', PPE: 'Safety & PPE', FA: 'Fasteners', ST: 'Storage', ML: 'Measuring & Layout', LI: 'Lighting',
   GEN: 'Generators', PS: 'Paint Sprayers', PL: 'Plumbing Tools', CM: 'Concrete & Masonry', BL: 'Blades & Abrasives',
+  PW: 'Pressure Washers', MH: 'Material Handling',
 };
 // [sku, name, brand, category, price, consumable?]
 const PRODUCTS = [
@@ -177,6 +178,49 @@ const PRODUCTS = [
   ['SST-THD50400', 'Titen HD Heavy-Duty Anchors (25 pk)', 'Simpson Strong-Tie', C.FA, 89, true],
   ['DB-D0724X', '7-1/4" Framing Saw Blades (10 pk)', 'Diablo', C.BL, 79, true],
   ['NT-66252', '4-1/2" Cut-Off Wheels (25 pk)', 'Norton', C.BL, 49, true],
+  // ---- more power tools (the core of the business) ----
+  ['MW-2997-22', 'M18 FUEL 2-Tool Combo Kit (Hammer Drill + Impact)', 'Milwaukee', C.PT, 399],
+  ['MW-2554-20', 'M12 FUEL Stubby 3/8" Impact Wrench', 'Milwaukee', C.PT, 199],
+  ['MW-2809-22', 'M18 FUEL Super Hawg Right Angle Drill Kit', 'Milwaukee', C.PT, 649],
+  ['MW-2829-20', 'M18 FUEL Deep Cut Band Saw', 'Milwaukee', C.PT, 379],
+  ['MW-2912-20', 'M18 FUEL 1-1/8" SDS Plus Rotary Hammer', 'Milwaukee', C.CM, 399],
+  ['MW-48-11-1862', 'M18 HIGH OUTPUT XC6.0 Battery 2-Pack', 'Milwaukee', C.BAT, 299],
+  ['MW-MXF314-2XC', 'MX FUEL 14" Cut-Off Saw Kit', 'Milwaukee', C.CM, 1749],
+  ['MW-MXF002-2XC', 'MX FUEL CARRY-ON 3600W Power Supply', 'Milwaukee', C.GEN, 1999],
+  ['DW-DCK299P2', '20V MAX XR Hammer Drill & Impact Combo Kit', 'DeWalt', C.PT, 399],
+  ['DW-DCF961B', '20V MAX XR 1/2" High Torque Impact Wrench', 'DeWalt', C.PT, 329],
+  ['DW-DCS781B', '60V MAX 12" Double Bevel Miter Saw', 'DeWalt', C.PT, 699],
+  ['DW-DCH481B', '60V MAX 1-9/16" SDS MAX Combination Hammer', 'DeWalt', C.CM, 649],
+  ['DW-DCC2560T1', 'FLEXVOLT 2.5 Gallon Cordless Air Compressor Kit', 'DeWalt', C.AC, 549],
+  ['DW-DXGNR7000', '7,000W Portable Generator', 'DeWalt', C.GEN, 1099],
+  ['DW-DXPW4240', '4,200 PSI Gas Pressure Washer', 'DeWalt', C.PW, 899],
+  // ---- air ----
+  ['MK-MAC5200', 'Big Bore 5.2 Gallon Air Compressor', 'Makita', C.AC, 399],
+  ['IR-SS5L5', 'SS5 60 Gallon Single-Stage Air Compressor', 'Ingersoll Rand', C.AC, 1699],
+  ['IR-D25IN', 'Refrigerated Compressed Air Dryer, 25 CFM', 'Ingersoll Rand', C.AC, 1199],
+  ['CH-DC080500', '8 Gallon Quiet Portable Air Compressor', 'Campbell Hausfeld', C.AC, 349],
+  ['CH-PA1167', '3/8" x 50 ft Hybrid Air Hose', 'Campbell Hausfeld', C.AT, 49, true],
+  // ---- generators ----
+  ['GN-GP3600', 'GP3600 Portable Generator', 'Generac', C.GEN, 699],
+  ['GN-XT8500EFI', 'XT8500EFI Dual Fuel Generator', 'Generac', C.GEN, 1699],
+  ['HO-EU7000IS', 'EU7000iS Inverter Generator', 'Honda', C.GEN, 4999],
+  ['HO-EB5000', 'EB5000 Industrial Generator', 'Honda', C.GEN, 2499],
+  ['CP-201059', '4,500W Dual Fuel Inverter Generator', 'Champion', C.GEN, 899],
+  // ---- pressure washers ----
+  ['SP-MSH3125', 'MegaShot 3,200 PSI Gas Pressure Washer', 'Simpson Cleaning', C.PW, 449],
+  ['SP-PS61002', 'PowerShot 4,400 PSI Gas Pressure Washer', 'Simpson Cleaning', C.PW, 999],
+  ['SP-80165', '20" Pressure Washer Surface Cleaner', 'Simpson Cleaning', C.PW, 129],
+  ['GN-8874', '3,100 PSI Gas Pressure Washer', 'Generac', C.PW, 499],
+  ['KA-HD3530', 'HD 3.5/30 Belt-Drive Pressure Washer', 'Kärcher', C.PW, 2199],
+  ['KA-DET-1G', 'Degreaser Detergent (1 gal)', 'Kärcher', C.PW, 29, true],
+  // ---- material handling ----
+  ['VS-PM4-2748', 'Low-Profile Pallet Jack, 5,500 lb', 'Vestil', C.MH, 549],
+  ['VS-CART-1000', 'Hydraulic Lift Table Cart, 1,000 lb', 'Vestil', C.MH, 899],
+  ['VS-SC-2T', '2-Ton Folding Shop Crane', 'Vestil', C.MH, 699],
+  ['MG-HMK15AUA4', 'Convertible Aluminum Hand Truck', 'Magliner', C.MH, 469],
+  ['HT-PGB', 'Steel Hand Truck, 800 lb', 'Harper Trucks', C.MH, 129],
+  ['LG-T-3060', 'Platform Truck 30" x 60", 3,600 lb', 'Little Giant', C.MH, 599],
+  ['WS-210265', 'Drum Hand Truck', 'Wesco', C.MH, 349],
 ].map(([sku, name, brand, category, price, consumable]) => ({ sku, name, brand, category, price, consumable: !!consumable }));
 
 const byCat = {};
@@ -259,6 +303,19 @@ const INDUSTRIES = [
     ['Owner', 'Equipment Manager', 'Superintendent', 'Estimator'], ['HCSS HeavyJob', 'B2W', 'QuickBooks Online'],
     ['Site work on {n} new subdivisions', 'Fleet of {f} pieces of heavy equipment', 'Hiring equipment operators', 'Expanding into utility work']),
 ];
+// Newer lines of business (generators, pressure washers, material handling)
+// and a lighter touch on fasteners, which the store doesn't push.
+const EXTRA_CATS = {
+  'Electrical Contractor': { MH: 0.6, GEN: 0.8 }, 'Plumbing & HVAC': { MH: 0.6, PW: 0.6 }, 'General Contractor': { GEN: 2.5, PW: 1.2, MH: 1.2 },
+  'Auto Repair': { PW: 1.2, MH: 1.8 }, 'Fleet Maintenance': { PW: 2.5, MH: 2.2, GEN: 1 }, 'Metal Fabrication': { MH: 2.8 }, Roofing: { GEN: 1.5, MH: 0.6 },
+  Landscaping: { PW: 3.5, GEN: 3, MH: 1 }, 'Property Management': { PW: 3, MH: 1.2, GEN: 1.2 }, Manufacturing: { MH: 4.5 }, 'Painting Contractor': { PW: 4 },
+  'Concrete & Masonry': { PW: 2, GEN: 2 }, 'Remodeling & Carpentry': { MH: 0.5 }, 'Public Works': { GEN: 3, PW: 2.5, MH: 1.2 }, 'School Facilities': { PW: 1.8, MH: 1.8 },
+  'Farm & Agriculture': { PW: 2.2, MH: 1.2, GEN: 3 }, 'Auto Body & Collision': { PW: 1.2, MH: 1 }, 'Excavation & Site Work': { GEN: 3, PW: 2.2 },
+};
+for (const ind of INDUSTRIES) {
+  for (const [k, w] of Object.entries(EXTRA_CATS[ind.name] || {})) ind.cats[C[k]] = (ind.cats[C[k]] || 0) + w;
+  if (ind.cats[C.FA]) ind.cats[C.FA] *= 0.35;
+}
 
 const PLACE = ['Ridgeline', 'Summit Ridge', 'Keystone', 'Ironwood', 'Bluestem', 'Northgate', 'Riverbend', 'Copperline', 'Clearwater', 'Granite Hill', 'Prairie View', 'Timberline', 'Redbrick', 'Fieldstone', 'Highpoint', 'Cardinal', 'Buckhorn', 'Silverline', 'Oakmont', 'Westbrook', 'Eastfield', 'Stonegate', 'Arrowhead', 'Trailhead', 'Harbor Point', 'Foxfire', 'Bridgewater', 'Kettle Creek', 'Walnut Run', 'Cedar Bluff', 'Heartland', 'Crossroads', 'Blackhawk', 'Twin Oaks', 'Larkspur', 'Pinecrest', 'Sycamore', 'Millbrook', 'Hollow Creek', 'Stillwater', 'Brightline', 'Benchmark', 'Truline', 'Allpoint', 'Iron Valley', 'Copper Ridge', 'Red Oak', 'Gray Fox', 'Big Walnut', 'Alum Creek', 'Darby Creek', 'Scioto Bend', 'Olentangy', 'Hocking Hills', 'Black Lick', 'Flint Ridge', 'Maple Hollow', 'Quarry Lane', 'Lakepoint', 'Tri-County', 'Buckeye Ridge', 'Old Mill', 'Ashgrove', 'Wolf Run'];
 const SURN = ['Halvorsen', 'Brandt', 'Okafor', 'Delgado', 'Pruitt', 'Kessler', 'Whitfield', 'Marchetti', 'Lindqvist', 'Ostrowski', 'Callahan', 'Haldane', 'Brenner', 'Tolliver', 'Mercer', 'Gallo', 'Novak', 'Finch', 'Draper', 'Kowalczyk', 'Abernathy', 'Rourke', 'Szabo', 'Vickers', 'Langford', 'Esposito', 'Barlow', 'McCreary', 'Thibault', 'Yoder', 'Petrakis', 'Hargrove', 'Dunleavy', 'Ambrose', 'Castellano', 'Fairbanks', 'Grady', 'Holloway', 'Ingram', 'Jansen'];
@@ -302,6 +359,50 @@ function revenueBand(emp) {
   return '$25M–$50M';
 }
 
+// ---------- order helpers ----------
+function poisson(l) { const L = Math.exp(-l); let k = 0, p = 1; do { k++; p *= rand(); } while (p > L); return k - 1; }
+// Jan..Dec: trades slow down in winter
+const SEASON = [0.72, 0.78, 0.98, 1.12, 1.22, 1.2, 1.15, 1.12, 1.06, 1.0, 0.88, 0.8];
+function qtyFor(p, tier, boost = 1) {
+  if (p.consumable) return Math.round(ri(3, tier === 'A' ? 40 : 16) * boost);
+  if (p.price > 1000) return 1;
+  if (p.price > 300) return ri(1, tier === 'A' ? 3 : 2);
+  return Math.max(1, Math.round(ri(1, tier === 'A' ? 8 : tier === 'B' ? 4 : 2) * boost));
+}
+function makeItems(ind, platform, tier, discount, boost = 1) {
+  const nItems = wpick({ 1: 4, 2: 4, 3: 3, 4: 2, 5: 1 }) | 0;
+  const items = [];
+  const seen = new Set();
+  for (let k = 0; k < nItems; k++) {
+    const cat = wpick(ind.cats);
+    let pool = byCat[cat];
+    if (cat === C.PT || cat === C.BAT || cat === C.ST) {
+      const pref = POWER_PLATFORM[platform];
+      const own = pool.filter((p) => p.sku.startsWith(pref));
+      if (own.length && chance(0.82)) pool = own;
+    }
+    let p = pick(pool);
+    // crews stay loyal to their cordless platform across categories
+    if (POWER_PLATFORM[p.brand] && p.brand !== platform && chance(0.85)) {
+      const alt = pool.filter((x) => !POWER_PLATFORM[x.brand] || x.brand === platform);
+      if (!alt.length) continue;
+      p = pick(alt);
+    }
+    // expensive things are rarer; reroll once
+    if (p.price > 1500 && chance(tier === 'A' ? 0.45 : 0.75)) p = pick(pool);
+    if (p.price > 3000 && tier === 'C') p = pick(pool);
+    if (seen.has(p.sku)) continue;
+    seen.add(p.sku);
+    items.push({ sku: p.sku, qty: qtyFor(p, tier, boost), price: round2(p.price * (1 - discount) * rf(0.97, 1.0)) });
+  }
+  if (!items.length) { const p = pick(byCat[C.PPE]); items.push({ sku: p.sku, qty: qtyFor(p, tier), price: round2(p.price * (1 - discount)) }); }
+  return items;
+}
+function makeOrder(d, items) {
+  return { id: `ord_${String(++counts.ord).padStart(5, '0')}`, date: daysAgo(d), invoice: `INV-${String(240000 + counts.ord * 7 + ri(0, 6))}`, items };
+}
+const GEN_META = new Map(); // account id -> { traj, dip, platform, ind } (generator only)
+
 // ---------- accounts + orders ----------
 const accounts = [];
 const contacts = [];
@@ -310,7 +411,11 @@ const indWeights = Object.fromEntries(INDUSTRIES.map((x) => [x.name, x.w]));
 const tw = townWeights();
 
 for (let i = 0; i < 100; i++) {
-  const indName = wpick(indWeights); const ind = INDUSTRIES.find((x) => x.name === indName);
+  const indName = wpick(indWeights); const baseInd = INDUSTRIES.find((x) => x.name === indName);
+  // Each shop only buys some of what its trade could use; leaves room to cross-sell.
+  const ranked = Object.entries(baseInd.cats).sort((x, y) => y[1] - x[1]);
+  const kept = ranked.filter(([, w], i) => i < 3 || chance(Math.min(0.85, 0.35 + w / 8)));
+  const ind = { ...baseInd, cats: Object.fromEntries(kept) };
   const name = companyName(ind);
   const domain = domainFor(name);
   const loc = placeIn(wpick(tw));
@@ -321,50 +426,34 @@ for (let i = 0; i < 100; i++) {
   const sizeScore = emp / ind.emp[1] + (distance < 10 ? 0.25 : 0) + rand() * 0.4;
   const tier = sizeScore > 1.2 ? 'A' : sizeScore > 0.68 ? 'B' : 'C';
   const platform = wpick({ Milwaukee: 5, DeWalt: 3.5, Makita: 1.5 });
-  const createdDaysAgo = ri(200, 1500);
-  const health = rand();
-  const lastDaysAgo = health < 0.68 ? ri(1, 55) : health < 0.86 ? ri(60, 175) : ri(185, Math.min(560, createdDaysAgo - 20));
-  const orderCount = Math.max(2, Math.round((tier === 'A' ? ri(22, 38) : tier === 'B' ? ri(10, 22) : ri(3, 10)) * Math.min(1, createdDaysAgo / 900 + 0.3)));
+  // Buying trajectory drives how order frequency changes over time.
+  const traj = wpick({ steady: 40, grow: 20, shrink: 18, lapsed: 13, new: 9 });
+  const createdDaysAgo = traj === 'new' ? ri(25, 150) : ri(420, 1500);
   const discount = tier === 'A' ? 0.12 : tier === 'B' ? 0.07 : 0.03;
-  const firstDaysAgo = Math.min(createdDaysAgo - 5, 1095);
-  const dates = [lastDaysAgo];
-  for (let k = 1; k < orderCount; k++) dates.push(ri(lastDaysAgo + 1, Math.max(lastDaysAgo + 2, firstDaysAgo)));
+  const horizon = Math.min(createdDaysAgo - 3, 1095);
+  const rate = (tier === 'A' ? 1.7 : tier === 'B' ? 0.8 : 0.34) * rf(0.75, 1.3); // orders per 30 days
+  const lapseDays = traj === 'lapsed' ? ri(190, 520) : 0;
+  // "down big": a normally busy account that suddenly goes quiet for a month+
+  const dip = (traj === 'steady' || traj === 'grow') && tier !== 'C' && chance(0.24) ? ri(31, 46) : 0;
+  // Orders arrive on a rough cadence (like real repeat buyers), faster in
+  // busy months and as the trajectory dictates.
+  const multAt = (d) => {
+    const mAgo = d / 30;
+    if (traj === 'grow') return mAgo < 6 ? 1.75 : mAgo < 12 ? 1.0 : 0.6;
+    if (traj === 'shrink') return mAgo < 6 ? 0.35 : mAgo < 12 ? 0.85 : 1.3;
+    if (traj === 'new') return 1.4;
+    return 1;
+  };
+  const dates = [];
+  for (let d = horizon - ri(0, 20); d >= 0;) {
+    if (!(lapseDays && d < lapseDays) && !(dip && d < dip)) dates.push(d);
+    const season = SEASON[new Date(TODAY.getTime() - d * DAY).getUTCMonth()];
+    d -= Math.max(2, Math.round((30 / (rate * multAt(d) * season)) * rf(0.55, 1.45)));
+  }
+  while (dates.length < 2) dates.push(ri(Math.max(lapseDays, dip, 3), Math.max(Math.max(lapseDays, dip, 3) + 1, horizon)));
   dates.sort((a, b) => b - a); // oldest first (largest days ago)
 
-  // a few "big ticket" moments per account
-  const orders = dates.map((d) => {
-    const nItems = wpick({ 1: 4, 2: 4, 3: 3, 4: 2, 5: 1 }) | 0;
-    const items = [];
-    const seen = new Set();
-    for (let k = 0; k < nItems; k++) {
-      const cat = wpick(ind.cats);
-      let pool = byCat[cat];
-      if (cat === C.PT || cat === C.BAT || cat === C.ST) {
-        const pref = POWER_PLATFORM[platform];
-        const own = pool.filter((p) => p.sku.startsWith(pref));
-        if (own.length && chance(0.82)) pool = own;
-      }
-      let p = pick(pool);
-      // crews stay loyal to their cordless platform across categories
-      if (POWER_PLATFORM[p.brand] && p.brand !== platform && chance(0.85)) {
-        const alt = pool.filter((x) => !POWER_PLATFORM[x.brand] || x.brand === platform);
-        if (!alt.length) continue;
-        p = pick(alt);
-      }
-      // expensive things are rarer; reroll once
-      if (p.price > 1500 && chance(tier === 'A' ? 0.45 : 0.75)) p = pick(pool);
-      if (p.price > 3000 && tier === 'C') p = pick(pool);
-      if (seen.has(p.sku)) continue;
-      seen.add(p.sku);
-      let qty;
-      if (p.consumable) qty = ri(3, tier === 'A' ? 40 : 16);
-      else if (p.price > 1000) qty = 1;
-      else if (p.price > 300) qty = ri(1, tier === 'A' ? 3 : 2);
-      else qty = ri(1, tier === 'A' ? 8 : tier === 'B' ? 4 : 2);
-      items.push({ sku: p.sku, qty, price: round2(p.price * (1 - discount) * rf(0.97, 1.0)) });
-    }
-    return { id: `ord_${String(++counts.ord).padStart(5, '0')}`, date: daysAgo(d), invoice: `INV-${String(240000 + counts.ord * 7 + ri(0, 6))}`, items };
-  });
+  const orders = dates.map((d) => makeOrder(d, makeItems(ind, platform, tier, discount, traj === 'grow' && d < 183 ? 1.3 : 1)));
 
   const signals = shuffle(ind.signals).slice(0, ri(2, 3)).map((s) => fillSignal(s, emp));
   const tech = shuffle(ind.tech).slice(0, ri(1, 3));
@@ -402,11 +491,12 @@ for (let i = 0; i < 100; i++) {
       summary: `${ind.name.replace(/s$/, '')} based in ${loc.city}, OH, founded ${founded}. Roughly ${emp} employees; estimated revenue ${revenueBand(emp)}. ${platform} appears to be the crew's primary cordless platform.`,
       signals,
       techStack: tech,
-      intent: shuffle(['Cordless platform standardization', 'Air compressor replacement', 'Welding equipment', 'Jobsite safety compliance', 'Fleet upfitting & storage', 'Generator / backup power', 'Laser layout tools', 'Bulk fastener pricing']).slice(0, ri(1, 2)),
+      intent: shuffle(['Cordless platform standardization', 'Air compressor replacement', 'Welding equipment', 'Jobsite safety compliance', 'Fleet upfitting & storage', 'Generator / backup power', 'Laser layout tools', 'Pressure washer upgrade', 'Material handling (pallet jacks, lift tables)']).slice(0, ri(1, 2)),
     },
     orders,
   };
   accounts.push(acct);
+  GEN_META.set(id, { traj, dip, platform, ind, tier, discount, lapseDays });
 
   // contacts
   const nContacts = tier === 'A' ? ri(2, 4) : tier === 'B' ? ri(1, 3) : ri(1, 2);
@@ -428,6 +518,28 @@ for (let i = 0; i < 100; i++) {
   }
 }
 
+// ---------- recent "firsts": a brand or a whole category bought for the first time ----------
+const productsBySku = new Map(PRODUCTS.map((p) => [p.sku, p]));
+const firstCandidates = shuffle(accounts.filter((a) => { const g = GEN_META.get(a.id); return g.traj !== 'lapsed' && !g.dip && a.orders.length >= 3; })).slice(0, 14);
+firstCandidates.forEach((a, i) => {
+  const g = GEN_META.get(a.id);
+  const brands = new Set(), cats = new Set();
+  for (const o of a.orders) for (const it of o.items) { const p = productsBySku.get(it.sku); brands.add(p.brand); cats.add(p.category); }
+  let pool;
+  if (i % 2 === 0) {
+    const newCats = [C.PW, C.MH, C.GEN, C.AC, C.WE, C.LI].filter((c) => !cats.has(c));
+    pool = newCats.length ? byCat[pick(newCats)] : null;
+  } else {
+    pool = PRODUCTS.filter((p) => !brands.has(p.brand) && !p.consumable && p.price < 2500 && (!POWER_PLATFORM[p.brand] || chance(0.25)));
+  }
+  if (!pool || !pool.length) return;
+  const p = pick(pool.filter((x) => x.price < 3000) .length ? pool.filter((x) => x.price < 3000) : pool);
+  const items = [{ sku: p.sku, qty: qtyFor(p, g.tier), price: round2(p.price * (1 - g.discount)) }];
+  if (chance(0.5)) { const extra = makeItems(g.ind, g.platform, g.tier, g.discount)[0]; if (extra && extra.sku !== p.sku) items.push(extra); }
+  a.orders.push(makeOrder(ri(1, 10), items));
+  a.orders.sort((x, y) => (x.date < y.date ? -1 : 1));
+});
+
 // ---------- opportunities ----------
 const STAGES = ['Prospecting', 'Qualification', 'Quote Sent', 'Negotiation', 'Closed Won', 'Closed Lost'];
 const PROB = { Prospecting: 10, Qualification: 25, 'Quote Sent': 50, Negotiation: 75, 'Closed Won': 100, 'Closed Lost': 0 };
@@ -438,7 +550,9 @@ const OPP_TOPICS = [
   ['PPE restock agreement (annual)', 3000, 15000],
   ['Welding cell expansion', 4000, 18000],
   ['Jobsite generator package', 2200, 7500],
-  ['Annual fastener supply agreement', 4000, 20000],
+  ['Pressure washer fleet refresh', 2500, 12000],
+  ['Material handling package (pallet jacks + lift tables)', 2000, 9000],
+  ['Standby generator package', 3000, 14000],
   ['PACKOUT van storage rollout', 2500, 9000],
   ['Laser layout tools', 1500, 6000],
   ['Airless sprayer fleet refresh', 2000, 9000],
@@ -471,7 +585,7 @@ oppAccounts.forEach((a, idx) => {
 // ---------- leads (prospects, not yet customers) ----------
 const LEAD_SOURCES = { 'AI prospecting': 9, 'Website form': 4, 'Walk-in': 3, 'Trade show': 3, Referral: 2 };
 const LEAD_STATUS = { New: 9, Working: 8, Qualified: 5, Unqualified: 3 };
-const LEAD_INTEREST = ['Quote for an 80-gal two-stage compressor', 'Wants pricing on M18 combo kits for 6 trucks', 'Asked about welding helmets and wire on contract', 'Needs a jobsite generator before winter', 'Interested in a net-30 account', 'Bulk pricing on PPE for new hires', 'Looking to switch cordless platforms', 'Drain machine rental vs. buy', 'Fleet storage (PACKOUT) for 4 vans', 'Laser level for layout crew'];
+const LEAD_INTEREST = ['Quote for an 80-gal two-stage compressor', 'Wants pricing on M18 combo kits for 6 trucks', 'Asked about welding helmets and wire on contract', 'Needs a jobsite generator before winter', 'Interested in a net-30 account', 'Bulk pricing on PPE for new hires', 'Looking to switch cordless platforms', 'Drain machine rental vs. buy', 'Fleet storage (PACKOUT) for 4 vans', 'Laser level for layout crew', 'Pricing on two hot-water pressure washers', 'Needs a pallet jack and lift table for the new warehouse'];
 const leads = [];
 for (let i = 0; i < 32; i++) {
   const indName = wpick(indWeights); const ind = INDUSTRIES.find((x) => x.name === indName);
@@ -511,9 +625,118 @@ for (let i = 0; i < 32; i++) {
 }
 
 // ---------- saved lists (examples; parsed in the app) ----------
-const lists = [
-  { id: 'list_001', name: 'Milwaukee buyers', query: 'customers who bought Milwaukee products', createdAt: daysAgo(12), pinned: true },
-  { id: 'list_002', name: 'Compressor buyers', query: 'all customers who bought air compressors', createdAt: daysAgo(6), pinned: true },
+const LISTS = [
+  ['Milwaukee buyers', 'customers who bought Milwaukee products'],
+  ['Compressor buyers', 'all customers who bought air compressors'],
+  ['Generator buyers', 'customers who bought generators'],
+  ['Pressure washer prospects', 'contractors within 25 miles who never bought a pressure washer'],
+  ['Material handling · 25 mi', 'material handling buyers within 25 miles'],
+  ['DeWalt shops, no Milwaukee', 'DeWalt customers who never bought Milwaukee'],
+  ['Shrinking A accounts', 'shrinking tier A accounts'],
+  ['First-time brand buyers · 30d', 'bought a new brand for the first time in the last 30 days'],
+];
+const lists = LISTS.map(([name, query], i) => ({ id: `list_${String(i + 1).padStart(3, '0')}`, name, query, createdAt: daysAgo(ri(2, 40)) }));
+
+// ---------- activities (calls, emails, texts, visits) ----------
+const timeOn = (d) => {
+  let dt = new Date(TODAY.getTime() - d * DAY);
+  const wd = dt.getUTCDay();
+  if (wd === 0) dt = new Date(dt.getTime() - 2 * DAY); else if (wd === 6) dt = new Date(dt.getTime() - DAY);
+  const mins = ri(7 * 60, 17 * 60 + 30);
+  return `${iso(dt)}T${String(Math.floor(mins / 60)).padStart(2, '0')}:${String(mins % 60).padStart(2, '0')}`;
+};
+const NOTES = {
+  call: ['Left voicemail', 'No answer — try again', 'Quoted {prod}', 'Took phone order', 'Needs {cat} next month', 'Checked in — {prod} running fine', 'Asked about trade-in on old {cat}', 'Price check on {brand} batteries', 'Confirmed delivery window', 'Wants a demo before buying', 'Talked spring hiring — more crews coming', 'Waiting on PO from owner'],
+  email: ['Sent quote: {prod}', 'Sent {brand} promo flyer', 'Emailed updated price list', 'Sent invoice copy', 'Followed up on open quote', 'Sent spec sheet: {prod}', 'Sent credit app'],
+  text: ['Texted pics of new {brand} stock', 'Order ready for pickup', 'Texted delivery ETA', 'Quick quote by text', '{brand} rebate ends Friday', 'Confirmed pickup time'],
+  visit: ['Shop visit — walked the floor', 'Dropped off {brand} demo unit', 'Jobsite visit with samples', 'Lunch & learn: {cat}', 'Picked up warranty return', 'Counted their {brand} batteries'],
+  note: ['Credit app approved', 'Deliveries before 9am only', 'New purchasing manager starts next month', 'PO number required on every order'],
+};
+function historyOf(a) {
+  const prods = new Map(), brands = new Map(), cats = new Map();
+  for (const o of a.orders) for (const it of o.items) {
+    const p = productsBySku.get(it.sku); const amt = it.qty * it.price;
+    prods.set(p.name, (prods.get(p.name) || 0) + amt); brands.set(p.brand, (brands.get(p.brand) || 0) + amt); cats.set(p.category, (cats.get(p.category) || 0) + amt);
+  }
+  const top = (m) => [...m.entries()].sort((x, y) => y[1] - x[1]).slice(0, 4).map((e) => e[0]);
+  return { prods: top(prods), brands: top(brands), cats: top(cats) };
+}
+const fillNote = (tpl, hist) => tpl.replace('{prod}', () => (pick(hist.prods) || 'M18 kit').replace(/ \(.*\)$/, '')).replace('{brand}', () => pick(hist.brands) || 'Milwaukee').replace('{cat}', () => (pick(hist.cats) || 'Power Tools').toLowerCase());
+const activities = [];
+const NO_TOUCH = new Set();
+for (const a of accounts) {
+  const g = GEN_META.get(a.id);
+  const cs = contacts.filter((c) => c.accountId === a.id);
+  if (!cs.length) continue;
+  const hist = historyOf(a);
+  let n = a.tier === 'A' ? ri(9, 16) : a.tier === 'B' ? ri(4, 9) : ri(0, 4);
+  if (g.traj === 'lapsed') n = ri(0, 3);
+  if (g.traj === 'grow') n += 2;
+  const quiet = a.tier !== 'C' && chance(0.13) ? ri(46, 75) : 0; // reps sometimes lose touch
+  if (quiet) NO_TOUCH.add(a.id);
+  const who = () => (chance(0.6) ? cs[0] : pick(cs));
+  for (let k = 0; k < n; k++) {
+    const type = wpick({ call: 45, email: 28, text: 15, visit: 9, note: 3 });
+    const d = ri(quiet, 160);
+    activities.push({ type, at: timeOn(d), accountId: a.id, contactId: who().id, owner: a.owner, note: fillNote(pick(NOTES[type]), hist) });
+  }
+  // phone/text orders right before recent invoices
+  for (const o of a.orders) {
+    const d = Math.round((TODAY - new Date(o.date + 'T12:00:00Z')) / DAY);
+    if (d > 120 || d < quiet || !chance(0.35)) continue;
+    const units = o.items.reduce((s, it) => s + it.qty, 0);
+    activities.push({ type: chance(0.7) ? 'call' : 'text', at: timeOn(d), accountId: a.id, contactId: who().id, owner: a.owner, note: `Order placed: ${units} unit${units > 1 ? 's' : ''} · ${o.invoice}` });
+  }
+}
+activities.sort((x, y) => (x.at < y.at ? 1 : -1));
+activities.forEach((x, i) => { x.id = `act_${String(activities.length - i).padStart(4, '0')}`; });
+
+// ---------- to-dos (things reps told themselves they'd do) ----------
+const TASKS = [
+  ['call', 'Call back about {prod} quote'], ['email', 'Send {brand} combo kit pricing'], ['call', 'Follow up on open quote'],
+  ['call', 'Check in after the {cat} order'], ['visit', 'Demo {cat} at their shop'], ['email', 'Confirm PO for {prod}'],
+  ['call', 'Ask about crew / fleet growth'], ['visit', 'Drop off {brand} catalog'], ['todo', 'Review credit limit'],
+  ['text', 'Text {brand} rebate reminder'], ['email', 'Send spring jobsite expo invite'], ['call', 'Battery count check — {brand} platform'],
+];
+const tasks = [];
+for (const a of accounts) {
+  const g = GEN_META.get(a.id);
+  const cs = contacts.filter((c) => c.accountId === a.id);
+  if (g.traj === 'lapsed' && !chance(0.3)) continue;
+  const p = a.tier === 'A' ? 0.95 : a.tier === 'B' ? 0.62 : 0.28;
+  const nOpen = chance(p) ? (a.tier === 'A' && chance(0.4) ? 2 : 1) : 0;
+  const hist = historyOf(a);
+  for (let k = 0; k < nOpen; k++) {
+    const [type, tpl] = pick(TASKS);
+    const slot = wpick({ over: 18, today: 14, tomorrow: 12, week: 26, later: 30 });
+    const due = { over: -ri(1, 8), today: 0, tomorrow: 1, week: ri(2, 6), later: ri(7, 24) }[slot];
+    tasks.push({ title: fillNote(tpl, hist), type, due: daysAgo(-due), accountId: a.id, contactId: cs.length ? cs[0].id : '', owner: a.owner, done: false, createdAt: daysAgo(ri(1, 21)) });
+  }
+}
+// completed to-dos, each closed by a logged activity
+for (const act of activities.slice(0, 260)) {
+  if (!chance(0.3)) continue;
+  const a = accounts.find((x) => x.id === act.accountId);
+  const [, tpl] = pick(TASKS.filter((t) => t[0] === act.type || act.type === 'note'));
+  const day = act.at.slice(0, 10);
+  tasks.push({ title: fillNote(tpl || 'Follow up', historyOf(a)), type: act.type === 'note' ? 'todo' : act.type, due: day, accountId: act.accountId, contactId: act.contactId, owner: act.owner, done: true, doneAt: act.at, activityId: act.id, createdAt: day });
+}
+tasks.forEach((t, i) => { t.id = `task_${String(i + 1).padStart(3, '0')}`; });
+
+// ---------- tags: behaviour rules (live) + a couple of hand-picked ones ----------
+const tags = [
+  { id: 'tag_001', name: 'New brand', color: 'violet', alert: true, rule: { firstTime: 'brand', firstWithinDays: 14 }, about: 'Bought a brand from us for the first time in the last 2 weeks.' },
+  { id: 'tag_002', name: 'New category', color: 'blue', alert: true, rule: { firstTime: 'category', firstWithinDays: 14 }, about: 'Bought from a whole new product category in the last 2 weeks.' },
+  { id: 'tag_003', name: 'New SKU', color: 'aqua', alert: false, rule: { firstTime: 'product', firstWithinDays: 7 }, about: 'First time buying a specific product (non-consumable) in the last 7 days.' },
+  { id: 'tag_004', name: 'Down big · 30d', color: 'red', alert: true, rule: { dropPct: 60, dropWindow: 30, minUsual: 400 }, about: 'Last 30 days of spend is 60%+ below their usual month.' },
+  { id: 'tag_005', name: 'Quiet 30d', color: 'yellow', alert: false, rule: { inactiveDays: 30, maxInactiveDays: 89 }, about: 'Last order was 30–89 days ago.' },
+  { id: 'tag_006', name: 'Quiet 90d', color: 'orange', alert: false, rule: { inactiveDays: 90 }, about: 'No order in 90+ days.' },
+  { id: 'tag_007', name: 'Growing', color: 'green', alert: false, rule: { segments: ['grower'] }, about: 'Last 6 months up 35%+ on the same months a year ago.' },
+  { id: 'tag_008', name: 'Shrinking A/B', color: 'magenta', alert: true, rule: { segments: ['shrinker'], tiers: ['A', 'B'] }, about: 'Tier A or B, and the last 6 months are down 35%+ on a year ago.' },
+  { id: 'tag_009', name: 'Big order', color: 'yellow', alert: false, rule: { bigOrder: 2500, withinDays: 14 }, about: 'Placed a $2,500+ order in the last 2 weeks.' },
+  { id: 'tag_010', name: 'No touch 45d', color: 'gray', alert: true, rule: { noTouchDays: 45, tiers: ['A', 'B'] }, about: 'Tier A/B account with no call, email, text or visit logged in 45 days.' },
+  { id: 'tag_011', name: 'Trade-in program', color: 'aqua', alert: false, manual: true, members: shuffle(accounts).slice(0, 6).map((a) => a.id), about: 'Enrolled in the cordless trade-in program.' },
+  { id: 'tag_012', name: 'Price shopper', color: 'orange', alert: false, manual: true, members: shuffle(accounts).slice(0, 5).map((a) => a.id), about: 'Always asks for a price match.' },
 ];
 
 const out = {
@@ -524,9 +747,14 @@ const out = {
   leads,
   opportunities,
   lists,
+  activities,
+  tasks,
+  tags,
 };
 mkdirSync(join(ROOT, 'data'), { recursive: true });
 writeFileSync(join(ROOT, 'data', 'seed.json'), JSON.stringify(out));
 const orders = accounts.reduce((s, a) => s + a.orders.length, 0);
 const rev = accounts.reduce((s, a) => s + a.orders.reduce((t, o) => t + o.items.reduce((u, it) => u + it.qty * it.price, 0), 0), 0);
 console.log(`accounts ${accounts.length}, contacts ${contacts.length}, orders ${orders}, leads ${leads.length}, opps ${opportunities.length}, revenue $${Math.round(rev).toLocaleString()}`);
+const trajCount = {}; for (const g of GEN_META.values()) trajCount[g.traj] = (trajCount[g.traj] || 0) + 1;
+console.log(`activities ${activities.length}, open to-dos ${tasks.filter((t) => !t.done).length}, done ${tasks.filter((t) => t.done).length}, tags ${tags.length}, lists ${lists.length}, trajectories ${JSON.stringify(trajCount)}, dips ${[...GEN_META.values()].filter((g) => g.dip).length}, quiet reps ${NO_TOUCH.size}`);

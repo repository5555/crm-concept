@@ -1,6 +1,10 @@
 // Territory map: store at the centre, distance rings, every account plotted.
-import { h, ic, icon, moneyK, money, ago, fmtDate, miles, brandColor, brandChip, statusChip, num } from '../ui.js';
-import { db, metrics, get, milesFromStore } from '../data.js';
+import { h, ic, icon, moneyK, money, ago, fmtDate, miles, brandColor, brandChip, statusChip, num, segChip, tagChip } from '../ui.js';
+import { db, metrics, get, milesFromStore, SEGMENTS, contactsFor } from '../data.js';
+import { tagRows, tagsForAccount } from '../tags.js';
+import { stackBar } from '../charts.js';
+import { pct } from '../nlq/segment.js';
+import { openLog } from './activity.js';
 import { STORE, RINGS } from '../config.js';
 import { SlippyMap, metersPerPixel } from '../slippymap.js';
 import { openAccount, openLead } from './records.js';
@@ -8,7 +12,8 @@ import { evaluate } from '../nlq/segment.js';
 import { go } from '../router.js';
 
 const MI = 1609.344;
-const state = { colorBy: 'recency', showLeads: false, ring: null, listId: '', view: null };
+const state = { colorBy: 'trend', showLeads: false, ring: null, listId: '', tagId: '', view: null };
+const SEG_COLORS = { grower: 'var(--s-grower)', steady: 'var(--s-steady)', shrinker: 'var(--s-shrinker)', new: 'var(--s-new)', lapsed: 'var(--s-lapsed)' };
 const STATUS_COLORS = { active: '#34d399', cooling: '#fbbf24', lapsed: '#f87171', new: '#60a5fa' };
 const TIER_COLORS = { A: '#ff6b35', B: '#60a5fa', C: '#8a93a6' };
 
@@ -18,7 +23,8 @@ function tileUrl() {
 }
 
 export function mapView(root, route) {
-  if (route.query.list) state.listId = route.query.list;
+  if (route.query.list) { state.listId = route.query.list; state.tagId = ''; }
+  if (route.query.tag) { state.tagId = route.query.tag; state.listId = ''; }
   const wrap = h('div', { class: 'map-view' });
   const mapEl = h('div', { class: 'map' }, h('div', { class: 'map-grid' }));
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
@@ -54,6 +60,7 @@ export function mapView(root, route) {
 
   // ----- data for the current filters -----
   function segmentIds() {
+    if (state.tagId) { const t = get('tags', state.tagId); return t ? new Set(tagRows(t).map((r) => r.account.id)) : null; }
     if (!state.listId) return null;
     const l = db.lists.find((x) => x.id === state.listId);
     return l ? new Set(evaluate(l.spec || {}).map((r) => r.account.id)) : null;
@@ -62,6 +69,7 @@ export function mapView(root, route) {
     const m = metrics(a);
     if (state.colorBy === 'tier') return TIER_COLORS[a.tier];
     if (state.colorBy === 'brand') return brandColor(m.brands[0] ? m.brands[0].key : '');
+    if (state.colorBy === 'trend') return SEG_COLORS[m.segment];
     return STATUS_COLORS[m.status];
   }
   let visible = new Set();
@@ -163,7 +171,7 @@ export function mapView(root, route) {
     const m = metrics(a);
     card = h('div', { class: 'map-card' },
       h('div', { class: 'mh' },
-        h('div', { style: 'min-width:0' }, h('div', { class: 't' }, a.name), h('div', { class: 's' }, `${a.industry} · ${a.city} · ${miles(m.distance)} from store`), h('div', { style: 'margin-top:6px;display:flex;gap:6px' }, statusChip(m.status), h('span', { class: 'tier ' + a.tier }, a.tier))),
+        h('div', { style: 'min-width:0' }, h('div', { class: 't' }, a.name), h('div', { class: 's' }, `${a.industry} · ${a.city} · ${miles(m.distance)} from store`), h('div', { style: 'margin-top:6px;display:flex;gap:6px;flex-wrap:wrap' }, segChip(m.segment, m.change), h('span', { class: 'tier ' + a.tier }, a.tier), tagsForAccount(a.id).slice(0, 3).map((x) => tagChip(x.tag, { sm: true })))),
         h('button', { class: 'btn ghost sm icon x', onclick: () => select(null) }, ic('x'))),
       h('div', { class: 'mstats' },
         h('div', null, h('div', { class: 'l' }, 'Last purchase'), h('div', { class: 'v' }, m.lastDate ? fmtDate(m.lastDate, false) : '—'), h('div', { class: 'faint', style: 'font-size:11px' }, ago(m.lastDate))),
@@ -174,7 +182,8 @@ export function mapView(root, route) {
         h('div', null, h('div', { class: 'lbl' }, 'Top products'), m.products.slice(0, 4).map((p) => h('div', { class: 'prod' }, h('span', { class: 'dot', style: `background:${brandColor(p.product.brand)};margin-top:6px;width:6px;height:6px` }), h('span', { class: 'n' }, `${p.product.brand} ${p.product.name}`), h('span', { class: 'q' }, `${num(p.qty)} × · ${fmtDate(p.last, false)}`))))),
       h('div', { class: 'mf' },
         h('button', { class: 'btn primary', onclick: () => openAccount(a.id) }, 'Open profile', ic('arrow')),
-        h('button', { class: 'btn', onclick: () => openAccount(a.id, 'purchases') }, ic('cart'), 'Purchases')));
+        h('button', { class: 'btn', onclick: () => openAccount(a.id, 'purchases') }, ic('cart'), 'Purchases'),
+        h('button', { class: 'btn icon', title: 'Log a call or visit', onclick: () => openLog({ accountId: a.id, contactId: (contactsFor(a.id)[0] || {}).id }) }, ic('log'))));
     wrap.append(card);
     if (fly) map.flyTo({ lat: a.lat, lng: a.lng }, Math.max(map.zoom, 11));
     placeCard();
@@ -200,17 +209,22 @@ export function mapView(root, route) {
     const bands = RINGS.map((r, i) => {
       const lo = i ? RINGS[i - 1] : 0;
       const inBand = accs.filter((a) => { const d = metrics(a).distance; return d > lo && d <= r && (!seg || seg.has(a.id)); });
-      return { r, lo, count: inBand.length, spend: inBand.reduce((s, a) => s + metrics(a).spend12, 0) };
+      const rec = inBand.reduce((s, a) => s + metrics(a).recent6, 0), pri = inBand.reduce((s, a) => s + metrics(a).prior6, 0);
+      const segs = Object.fromEntries(SEGMENTS.map((x) => [x.id, inBand.filter((a) => metrics(a).segment === x.id).length]));
+      return { r, lo, count: inBand.length, spend: inBand.reduce((s, a) => s + metrics(a).spend12, 0), chg: pri ? (rec - pri) / pri : null, segs };
     });
     const beyond = accs.filter((a) => metrics(a).distance > RINGS[RINGS.length - 1] && (!seg || seg.has(a.id))).length;
     const maxSpend = Math.max(1, ...bands.map((b) => b.spend));
     const list = accs.filter((a) => visible.has(a.id)).sort((a, b) => metrics(a).distance - metrics(b).distance);
     const listSel = h('select', { class: 'input', style: 'height:32px' },
       h('option', { value: '' }, 'All accounts'),
-      db.lists.map((l) => h('option', { value: l.id, selected: l.id === state.listId ? true : null }, l.name)));
-    listSel.onchange = () => { state.listId = listSel.value; refresh(); };
-    const colorSeg = h('div', { class: 'seg', style: 'width:100%' }, [['recency', 'Recency'], ['tier', 'Tier'], ['brand', 'Top brand']].map(([v, l]) => h('button', { style: 'flex:1', class: state.colorBy === v ? 'on' : '', onclick: () => { state.colorBy = v; refresh(); } }, l)));
-    const legend = state.colorBy === 'recency'
+      h('optgroup', { label: 'Tags' }, db.tags.map((t) => h('option', { value: 'tag:' + t.id, selected: t.id === state.tagId ? true : null }, `${t.name} (${tagRows(t).length})`))),
+      h('optgroup', { label: 'Saved lists' }, db.lists.map((l) => h('option', { value: l.id, selected: l.id === state.listId ? true : null }, l.name))));
+    listSel.onchange = () => { const v = listSel.value; if (v.startsWith('tag:')) { state.tagId = v.slice(4); state.listId = ''; } else { state.listId = v; state.tagId = ''; } refresh(); };
+    const colorSeg = h('div', { class: 'seg', style: 'width:100%' }, [['trend', 'Trend'], ['recency', 'Recency'], ['tier', 'Tier'], ['brand', 'Brand']].map(([v, l]) => h('button', { style: 'flex:1', class: state.colorBy === v ? 'on' : '', onclick: () => { state.colorBy = v; refresh(); } }, l)));
+    const legend = state.colorBy === 'trend'
+      ? h('div', { class: 'legend' }, SEGMENTS.map((x) => h('span', { title: x.about }, h('span', { class: 'dot', style: `background:${SEG_COLORS[x.id]}` }), x.label)))
+      : state.colorBy === 'recency'
       ? h('div', { class: 'legend' }, h('span', null, h('span', { class: 'dot active' }), 'Bought ≤60d'), h('span', null, h('span', { class: 'dot cooling' }), '60–180d'), h('span', null, h('span', { class: 'dot lapsed' }), '180d+'))
       : state.colorBy === 'tier'
         ? h('div', { class: 'legend' }, Object.entries(TIER_COLORS).map(([t, c]) => h('span', null, h('span', { class: 'dot', style: `background:${c}` }), 'Tier ' + t)))
@@ -222,14 +236,15 @@ export function mapView(root, route) {
         h('div', { class: 'sub' }, `${STORE.street}, ${STORE.city}, ${STORE.state} · ${accs.length} accounts on the map`)),
       h('div', { class: 'pb' },
         h('div', null,
-          h('div', { class: 'lbl' }, 'Distance rings', h('span', { class: 'r' }, state.ring ? h('a', { href: '#', onclick: (e) => { e.preventDefault(); state.ring = null; refresh(); home(); }, style: 'color:var(--accent)' }, 'Clear focus') : 'tap to focus')),
+          h('div', { class: 'lbl' }, 'Distance rings', h('span', { class: 'r' }, state.ring ? h('a', { href: '#', onclick: (e) => { e.preventDefault(); state.ring = null; refresh(); home(); }, class: 'link' }, 'Clear focus') : 'tap a ring to focus')),
           h('div', { class: 'ring-rows' }, bands.map((b) => h('div', { class: 'ring-row' + (state.ring === b.r ? ' on' : ''), onclick: () => { state.ring = state.ring === b.r ? null : b.r; refresh(); home(); } },
             h('span', { class: 'rl' }, `${b.lo}–${b.r} mi`),
             h('span', { class: 'rb' }, h('i', { style: `width:${(b.spend / maxSpend) * 100}%` })),
-            h('span', { class: 'rv' }, h('b', null, b.count), ` · ${moneyK(b.spend)}`)))),
+            h('span', { class: 'rv' }, h('b', null, b.count), ` · ${moneyK(b.spend)}`, b.chg != null ? h('span', { class: 'delta ' + (b.chg >= 0 ? 'up' : 'down') }, pct(b.chg)) : null),
+            h('div', { class: 'ring-mix' }, stackBar(SEGMENTS.map((x) => ({ key: x.id, label: x.label, value: b.segs[x.id], cls: 's-' + x.id })), { height: 5, legend: false }))))),
           beyond ? h('div', { class: 'faint', style: 'font-size:11.5px;margin-top:4px;padding-left:8px' }, `${beyond} beyond ${RINGS[RINGS.length - 1]} mi`) : null,
-          h('div', { class: 'faint', style: 'font-size:11px;margin-top:4px;padding-left:8px' }, 'Count · 12-month spend per band')),
-        h('div', null, h('div', { class: 'lbl' }, 'Show list', state.listId ? h('span', { class: 'r' }, h('a', { href: `#/lists/${state.listId}`, style: 'color:var(--accent)' }, 'Open list')) : null), listSel),
+          h('div', { class: 'faint', style: 'font-size:11px;margin-top:4px;padding-left:8px' }, 'Accounts · 12-mo spend · 6-mo trend vs a year ago · trend mix')),
+        h('div', null, h('div', { class: 'lbl' }, 'Show a tag or list', state.listId ? h('span', { class: 'r' }, h('a', { href: `#/lists/${state.listId}`, class: 'link' }, 'Open list')) : state.tagId ? h('span', { class: 'r' }, h('a', { href: `#/tags/${state.tagId}`, class: 'link' }, 'Open tag')) : null), listSel),
         h('div', null, h('div', { class: 'lbl' }, 'Color pins by'), colorSeg, h('div', { style: 'margin-top:8px' }, legend)),
         h('label', { class: 'toggle' }, (() => { const c = h('input', { type: 'checkbox', checked: state.showLeads }); c.onchange = () => { state.showLeads = c.checked; refresh(); }; return c; })(), 'Show open leads ', h('span', { class: 'dot', style: 'background:var(--violet);border-radius:2px' })),
         h('div', null,

@@ -8,21 +8,25 @@ import { critChips, buildList } from './views/lists.js';
 import { openAccount, openContact, openLead, openOpp } from './views/records.js';
 import { openForm } from './views/forms.js';
 import { go } from './router.js';
+import { micButton } from './voice.js';
+import { openLog } from './views/activity.js';
 
 const NAV = [
+  ['Today', 'today', 'inbox', 'G T'], ['Activity log', 'activity', 'activity', 'G Y'], ['Pulse', 'pulse', 'pulse', 'G P'], ['Tags', 'tags', 'tag', 'G G'],
   ['Map', 'map', 'map', 'G M'], ['Accounts', 'accounts', 'building', 'G A'], ['Contacts', 'contacts', 'users', 'G C'],
   ['Leads', 'leads', 'funnel', 'G L'], ['Opportunities', 'opportunities', 'target', 'G O'], ['Lists', 'lists', 'list', 'G S'],
 ];
 
 let open = null;
-export function openPalette(initial = '') {
-  if (open) { open.input.focus(); return; }
+export function openPalette(initial = '', { listen = false } = {}) {
+  if (open) { open.input.focus(); if (listen) open.mic.click(); return; }
   const root = document.getElementById('palette-root');
   const input = h('input', { placeholder: 'Search, jump, or ask: “customers who bought air compressors”', autocomplete: 'off', spellcheck: 'false' });
+  const mic = micButton(input, { title: 'Speak (V)' });
   const results = h('div', { class: 'palette-results' });
   const scrim = h('div', { class: 'scrim', style: 'z-index:70', onclick: () => close() });
   const box = h('div', { class: 'palette' },
-    h('div', { class: 'palette-input' }, h('span', { style: 'display:contents', html: icon('search') }), input, h('kbd', null, 'Esc')),
+    h('div', { class: 'palette-input' }, h('span', { style: 'display:contents', html: icon('search') }), input, mic, h('kbd', null, 'Esc')),
     results,
     h('div', { class: 'palette-foot' }, h('span', null, h('kbd', null, '↑'), h('kbd', null, '↓'), ' move'), h('span', null, h('kbd', null, 'Enter'), ' open'), h('span', null, h('kbd', null, 'Ctrl'), h('kbd', null, 'K'), ' anytime'), h('span', { style: 'margin-left:auto' }, 'Tip: ask in plain English to build a list')));
   const wrap = h('div', { class: 'modal-wrap', style: 'z-index:71;padding-top:12vh' }, box);
@@ -30,7 +34,7 @@ export function openPalette(initial = '') {
   let items = [], sel = 0;
   const entry = { kind: 'palette', close: () => close(true) };
   pushOverlay(entry);
-  open = { input };
+  open = { input, mic };
 
   function close(fromStack) {
     if (!fromStack) removeOverlay(entry);
@@ -107,6 +111,6 @@ export function openPalette(initial = '') {
   function scrollSel() { const el = results.querySelectorAll('.p-build, .p-item')[sel]; if (el) el.scrollIntoView({ block: 'nearest' }); }
   input.value = initial;
   render();
-  setTimeout(() => input.focus(), 10);
+  setTimeout(() => { input.focus(); if (listen) mic.click(); }, 10);
 }
 export const paletteOpen = () => !!open;

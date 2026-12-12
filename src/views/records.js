@@ -1,14 +1,46 @@
 // Record drawers for every entity + lead conversion.
 import {
   h, ic, openDrawer, closeDrawer, openModal, confirmDialog, toast, avatar, money, money2, moneyK, num, fmtDate, ago, miles,
-  brandChip, brandColor, statusChip, todayISO, addDays,
+  brandChip, brandColor, statusChip, todayISO, addDays, tagChip, segChip, icon,
 } from '../ui.js';
 import {
   db, get, update, remove, create, metrics, contactsFor, oppsFor, accountOf, fullName, sortedOrders, orderTotal, productBySku,
-  STAGES, STAGE_PROB, milesFromStore,
+  STAGES, STAGE_PROB, milesFromStore, activitiesFor, openTasksFor, monthLabels, ACTIVITY_TYPES, segmentMeta,
 } from '../data.js';
 import { openForm } from './forms.js';
 import { go } from '../router.js';
+import { openLog, taskRow, timeline } from './activity.js';
+import { tagsForAccount } from '../tags.js';
+import { editAccountTags } from './tags.js';
+import { miniBars } from '../charts.js';
+import { pct } from '../nlq/segment.js';
+
+/** What the open drawer is about — the "L" shortcut logs against it. */
+export let drawerContext = null;
+function quickLog(ctx) {
+  return h('div', { class: 'quick-log' }, h('span', { class: 'ql-l' }, 'Log'),
+    ACTIVITY_TYPES.map((t) => h('button', { class: 'ql t-' + t.id, title: `Log a ${t.label.toLowerCase()}`, onclick: () => openLog({ ...ctx, type: t.id }) }, h('span', { style: 'display:contents', html: icon(t.icon) }), t.label)));
+}
+function nextUp(ctx, emptyText) {
+  const tasks = openTasksFor(ctx);
+  return h('div', { class: 'section' },
+    h('h3', null, 'Next up', h('span', { class: 'r' }, h('button', { class: 'btn sm ghost', onclick: () => openLog({ ...ctx, type: 'note' }) }, ic('plus'), 'To-do'))),
+    tasks.length ? h('div', { class: 'tasks-mini' }, tasks.slice(0, 4).map((t) => taskRow(t, { showAccount: false }))) : h('div', { class: 'faint' }, emptyText));
+}
+function performance(a, m) {
+  const labels = monthLabels(24);
+  const seg = segmentMeta(m.segment);
+  return h('div', { class: 'section perf' },
+    h('h3', null, 'Performance', h('span', { class: 'r faint' }, '24 months · hover a bar')),
+    h('div', { class: 'perf-card' },
+      h('div', { class: 'perf-top' },
+        segChip(m.segment, m.change),
+        h('span', { class: 'faint perf-about' }, seg.about),
+        h('div', { class: 'perf-30' }, h('span', { class: 'faint' }, 'Last 30 days '), h('b', { class: 'num' }, moneyK(m.last30)), m.usual30 ? h('span', { class: 'faint' }, ` vs ${moneyK(m.usual30)} usual`) : null,
+          m.usual30 && m.drop != null ? h('span', { class: 'delta ' + (m.drop > 0 ? 'down' : 'up') }, pct(-m.drop)) : null)),
+      miniBars(m.monthly, labels, { w: 520, h: 54 }),
+      h('div', { class: 'perf-axis faint' }, h('span', null, fmtDate(labels[0], true).replace(/ 1,/, '')), h('span', null, 'This month'))));
+}
 
 const field = (l, v, full) => h('div', { class: 'field' + (full ? ' full' : '') }, h('div', { class: 'l' }, l), h('div', { class: 'v' }, v ?? '—'));
 const kpi = (l, v, small) => h('div', { class: 'kpi' }, h('div', { class: 'l' }, l), h('div', { class: 'v' }, v, small ? h('small', null, ' ' + small) : null));
@@ -34,26 +66,34 @@ export function openAccount(id, startTab = 'overview') {
     const cons = contactsFor(a.id);
     const opps = oppsFor(a.id);
     const setTab = (t) => { tab = t; rerender(); };
+    drawerContext = { accountId: a.id, contactId: (cons[0] || {}).id || '' };
+    const tags = tagsForAccount(a.id);
+    const acts = activitiesFor({ accountId: a.id });
     const head = h('div', { class: 'drawer-head' },
       h('div', { class: 'drawer-title' },
         avatar(a.name, 'lg'),
         h('div', { style: 'min-width:0' },
           h('h2', null, a.name),
-          h('div', { class: 'sub' }, a.industry, h('span', { class: 'faint' }, '·'), `${a.city}, ${a.state}`, h('span', { class: 'tier ' + a.tier }, a.tier), statusChip(m.status))),
+          h('div', { class: 'sub' }, a.industry, h('span', { class: 'faint' }, '·'), `${a.city}, ${a.state}`, h('span', { class: 'tier ' + a.tier }, a.tier), segChip(m.segment, m.change))),
         h('div', { class: 'acts' },
           h('button', { class: 'btn sm', title: 'Show on map', onclick: () => { closeDrawer(); go('map', { focus: a.id }); } }, ic('map')),
           h('button', { class: 'btn sm', onclick: () => openForm('accounts', a) }, ic('edit'), 'Edit'),
           h('button', { class: 'btn ghost sm icon', onclick: () => closeDrawer(), 'aria-label': 'Close' }, ic('x')))),
-      tabs([['overview', 'Overview'], ['purchases', 'Purchases', a.orders.length], ['products', 'Products & brands'], ['contacts', 'Contacts', cons.length], ['deals', 'Deals', opps.length]], tab, setTab));
+      h('div', { class: 'tag-row' }, tags.map((x) => tagChip(x.tag, { sm: true })), h('button', { class: 'tag add', title: 'Hand-picked tags', onclick: () => editAccountTags(a.id) }, ic('plus'), tags.length ? '' : 'Tag')),
+      quickLog(drawerContext),
+      tabs([['overview', 'Overview'], ['activity', 'Activity', acts.length], ['purchases', 'Purchases', a.orders.length], ['products', 'Products & brands'], ['contacts', 'Contacts', cons.length], ['deals', 'Deals', opps.length]], tab, setTab));
 
     const body = h('div', { class: 'drawer-body' });
     body.append(h('div', { class: 'kpis' },
       kpi('Last purchase', m.lastDate ? ago(m.lastDate) : 'Never', m.lastDate ? fmtDate(m.lastDate, false) : ''),
       kpi('Last 12 mo', moneyK(m.spend12)),
-      kpi('Lifetime', moneyK(m.lifetime), `${m.orderCount} orders`),
+      kpi('Last touch', m.lastTouch ? ago(m.lastTouch.slice(0, 10)) : 'Never'),
       kpi('From store', miles(m.distance))));
 
     if (tab === 'overview') {
+      if (tags.length) body.append(h('div', { class: 'section' }, h('h3', null, 'Why it’s tagged'), h('div', { class: 'why-list' }, tags.map((x) => h('div', { class: 'why-row' }, tagChip(x.tag, { sm: true }), h('span', null, (x.why || []).join(' · ')))))));
+      body.append(nextUp({ accountId: a.id, contactId: (cons[0] || {}).id || '' }, 'No open to-dos. Log a touch and set a next step.'));
+      body.append(performance(a, m));
       const e = a.enrichment;
       if (e) body.append(h('div', { class: 'section' },
         h('div', { class: 'card ai-card' },
@@ -85,6 +125,11 @@ export function openAccount(id, startTab = 'overview') {
         h('button', { class: 'btn sm danger', onclick: async () => {
           if (await confirmDialog('Delete account?', `${a.name}, its ${cons.length} contacts and ${opps.length} deals will be removed from this demo.`)) { remove('accounts', a.id); closeDrawer(); toast('Account deleted', 'trash'); }
         } }, ic('trash'), 'Delete account'))));
+    }
+
+    if (tab === 'activity') {
+      body.append(h('div', { class: 'section' }, h('h3', null, 'Open to-dos'), openTasksFor({ accountId: a.id }).length ? h('div', { class: 'tasks-mini' }, openTasksFor({ accountId: a.id }).map((t) => taskRow(t, { showAccount: false }))) : h('div', { class: 'faint' }, 'None.')));
+      body.append(h('div', { class: 'section' }, h('h3', null, 'Timeline', h('span', { class: 'r faint' }, 'activity + orders')), timeline(acts, { orders: a.orders.filter((o) => o.date >= addDays(todayISO(), -180)), limit: 60 })));
     }
 
     if (tab === 'purchases') {
@@ -159,17 +204,23 @@ export function openContact(id) {
     if (!c) { setTimeout(closeDrawer); return h('div'); }
     const a = accountOf(c);
     const deals = db.opportunities.filter((o) => o.contactId === c.id);
+    drawerContext = { accountId: c.accountId, contactId: c.id };
+    const acts = activitiesFor({ contactId: c.id });
     return h('div', { style: 'display:contents' },
       h('div', { class: 'drawer-head', style: 'padding-bottom:16px' },
         h('div', { class: 'drawer-title' }, avatar(fullName(c), 'lg round'),
           h('div', null, h('h2', null, fullName(c)), h('div', { class: 'sub' }, c.title || 'Contact', a ? h('span', { class: 'faint' }, '·') : null, a ? a.name : null, c.primary ? h('span', { class: 'chip accent' }, 'Primary') : null)),
           h('div', { class: 'acts' },
             h('button', { class: 'btn sm', onclick: () => openForm('contacts', c) }, ic('edit'), 'Edit'),
-            h('button', { class: 'btn ghost sm icon', onclick: () => closeDrawer() }, ic('x'))))),
+            h('button', { class: 'btn ghost sm icon', onclick: () => closeDrawer() }, ic('x')))),
+        h('div', { class: 'reach' },
+          c.phone ? h('a', { class: 'btn sm', href: 'tel:' + c.phone, onclick: () => setTimeout(() => openLog({ ...drawerContext, type: 'call' }), 400) }, ic('phone'), c.phone) : null,
+          c.phone ? h('a', { class: 'btn sm', href: 'sms:' + c.phone.replace(/[^\d+]/g, ''), onclick: () => setTimeout(() => openLog({ ...drawerContext, type: 'text' }), 400) }, ic('chat'), 'Text') : null,
+          c.email ? h('a', { class: 'btn sm', href: 'mailto:' + c.email, onclick: () => setTimeout(() => openLog({ ...drawerContext, type: 'email' }), 400) }, ic('mail'), 'Email') : null),
+        quickLog(drawerContext)),
       h('div', { class: 'drawer-body' },
-        h('div', { class: 'section', style: 'display:flex;gap:8px;flex-wrap:wrap' },
-          c.email ? h('a', { class: 'btn', href: 'mailto:' + c.email }, ic('mail'), 'Email') : null,
-          c.phone ? h('a', { class: 'btn', href: 'tel:' + c.phone }, ic('phone'), 'Call') : null),
+        nextUp({ accountId: c.accountId, contactId: c.id }, 'Nothing scheduled with ' + c.firstName + '.'),
+        h('div', { class: 'section' }, h('h3', null, 'Activity', h('span', { class: 'r faint' }, acts.length ? `${acts.length} logged · last ${ago(acts[0].at.slice(0, 10))}` : '')), timeline(acts, { limit: 25 })),
         h('div', { class: 'section' }, h('h3', null, 'Details'), h('div', { class: 'fields' },
           field('Email', c.email), field('Phone', c.phone), field('Title', c.title), field('Added', fmtDate(c.createdAt)), field('Notes', c.notes || h('span', { class: 'faint' }, 'No notes yet'), true))),
         a ? h('div', { class: 'section' }, h('h3', null, 'Account'), accountMini(a)) : null,

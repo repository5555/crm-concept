@@ -1,6 +1,9 @@
 // Accounts, Contacts, Leads and Opportunities pages.
-import { h, ic, avatar, moneyK, money, fmtDate, ago, miles, brandChip, num, debounce } from '../ui.js';
-import { db, metrics, accountOf, fullName, contactsFor, update, STAGES, STAGE_PROB, INDUSTRIES } from '../data.js';
+import { h, ic, avatar, moneyK, money, fmtDate, ago, miles, brandChip, num, debounce, tagChip, segChip, dueLabel } from '../ui.js';
+import { db, metrics, accountOf, fullName, contactsFor, update, get, STAGES, STAGE_PROB, INDUSTRIES, SEGMENTS, activitiesFor, openTasksFor } from '../data.js';
+import { tagsForAccount, tagRows } from '../tags.js';
+import { sparkline } from '../charts.js';
+import { typeIcon } from './activity.js';
 import { dataTable } from './table.js';
 import { openAccount, openContact, openLead, openOpp, leadChip, stageColor } from './records.js';
 import { openForm } from './forms.js';
@@ -10,28 +13,32 @@ function toolbar(placeholder, onSearch, ...right) {
   input.addEventListener('input', debounce(() => onSearch(input.value.trim().toLowerCase()), 60));
   return h('div', { class: 'toolbar' }, h('div', { class: 'search' }, ic('search'), input), ...right);
 }
-function seg(options, cur, set) {
+function segF(options, cur, set) {
   return h('div', { class: 'seg' }, options.map(([v, l]) => h('button', { class: cur() === v ? 'on' : '', onclick: (e) => { set(v); [...e.currentTarget.parentNode.children].forEach((b) => b.classList.toggle('on', b === e.currentTarget)); } }, l)));
 }
 const statusDot = (s) => h('span', { class: 'dot ' + s, title: s });
 
 // ===================== ACCOUNTS =====================
-export function accountsView(root) {
-  let q = '', status = 'all', industry = '';
+export function accountsView(root, route = { query: {} }) {
+  let q = '', status = 'all', industry = '', seg = route.query.seg || '', tagId = route.query.tag || '';
+  const tagSet = () => (tagId && get('tags', tagId) ? new Set(tagRows(get('tags', tagId)).map((r) => r.account.id)) : null);
+  let inTag = tagSet();
   const t = dataTable([
-    { key: 'name', label: 'Account', sort: (a) => a.name, render: (a) => h('div', { class: 'cell-main' }, avatar(a.name), h('div', { style: 'min-width:0' }, h('div', { class: 't' }, a.name), h('div', { class: 's' }, a.industry))) },
-    { key: 'city', label: 'City', hideSm: true, sort: (a) => a.city, render: (a) => h('span', { class: 'muted' }, a.city) },
+    { key: 'name', label: 'Account', sort: (a) => a.name, render: (a) => h('div', { class: 'cell-main' }, avatar(a.name), h('div', { style: 'min-width:0' }, h('div', { class: 't' }, a.name), h('div', { class: 's' }, `${a.industry} · ${a.city}`))) },
+    { key: 'trend', label: 'Trend', sort: (a) => metrics(a).change ?? -9, defaultDir: 'desc', render: (a) => { const m = metrics(a); return h('span', { class: 'trend-cell' }, sparkline(m.monthly.slice(12), { w: 64, h: 22, cls: 's-' + m.segment }), segChip(m.segment, m.change)); } },
+    { key: 'tags', label: 'Tags', hideSm: true, sort: (a) => tagsForAccount(a.id).length, defaultDir: 'desc', render: (a) => { const tg = tagsForAccount(a.id); return h('span', { class: 'tag-cell' }, tg.slice(0, 2).map((x) => tagChip(x.tag, { sm: true })), tg.length > 2 ? h('span', { class: 'faint' }, `+${tg.length - 2}`) : null); } },
+    { key: 'last', label: 'Last order', defaultDir: 'desc', sort: (a) => metrics(a).lastDate, render: (a) => { const m = metrics(a); return h('span', { style: 'display:inline-flex;gap:8px;align-items:center' }, statusDot(m.status), ago(m.lastDate)); } },
+    { key: 'spend12', label: '12-mo', right: true, defaultDir: 'desc', sort: (a) => metrics(a).spend12, render: (a) => moneyK(metrics(a).spend12) },
+    { key: 'touch', label: 'Last touch', hideSm: true, defaultDir: 'desc', sort: (a) => metrics(a).lastTouch, render: (a) => { const lt = metrics(a).lastTouch; return h('span', { class: 'muted' }, lt ? ago(lt.slice(0, 10)) : 'never'); } },
     { key: 'dist', label: 'Distance', right: true, hideSm: true, sort: (a) => metrics(a).distance, render: (a) => miles(metrics(a).distance) },
     { key: 'tier', label: 'Tier', sort: (a) => a.tier, hideSm: true, render: (a) => h('span', { class: 'tier ' + a.tier }, a.tier) },
-    { key: 'last', label: 'Last purchase', defaultDir: 'desc', sort: (a) => metrics(a).lastDate, render: (a) => { const m = metrics(a); return h('span', { style: 'display:inline-flex;gap:8px;align-items:center' }, statusDot(m.status), ago(m.lastDate)); } },
-    { key: 'spend12', label: '12-mo spend', right: true, defaultDir: 'desc', sort: (a) => metrics(a).spend12, render: (a) => moneyK(metrics(a).spend12) },
-    { key: 'life', label: 'Lifetime', right: true, hideSm: true, defaultDir: 'desc', sort: (a) => metrics(a).lifetime, render: (a) => moneyK(metrics(a).lifetime) },
-    { key: 'brand', label: 'Top brand', hideSm: true, sort: (a) => (metrics(a).brands[0] || {}).key, render: (a) => { const b = metrics(a).brands[0]; return b ? brandChip(b.key) : '—'; } },
-    { key: 'owner', label: 'Owner', hideSm: true, sort: (a) => a.owner, render: (a) => h('span', { class: 'muted' }, a.owner) },
+    { key: 'owner', label: 'Owner', hideSm: true, sort: (a) => a.owner, render: (a) => h('span', { class: 'muted' }, a.owner.split(' ')[0]) },
   ], {
     sortKey: 'spend12', sortDir: 'desc',
     rows: () => db.accounts.filter((a) => {
       if (status !== 'all' && metrics(a).status !== status) return false;
+      if (seg && metrics(a).segment !== seg) return false;
+      if (inTag && !inTag.has(a.id)) return false;
       if (industry && a.industry !== industry) return false;
       if (!q) return true;
       return `${a.name} ${a.industry} ${a.city} ${a.owner} ${a.number}`.toLowerCase().includes(q) || contactsFor(a.id).some((c) => fullName(c).toLowerCase().includes(q));
@@ -41,7 +48,7 @@ export function accountsView(root) {
   });
   const summary = h('div', { class: 'summary' });
   const renderSummary = () => {
-    const rows = db.accounts.filter((a) => (status === 'all' || metrics(a).status === status) && (!industry || a.industry === industry));
+    const rows = db.accounts.filter((a) => (status === 'all' || metrics(a).status === status) && (!industry || a.industry === industry) && (!seg || metrics(a).segment === seg) && (!inTag || inTag.has(a.id)));
     const s12 = rows.reduce((s, a) => s + metrics(a).spend12, 0);
     const counts = { active: 0, cooling: 0, lapsed: 0, new: 0 };
     db.accounts.forEach((a) => counts[metrics(a).status]++);
@@ -54,15 +61,19 @@ export function accountsView(root) {
   };
   const indSel = h('select', { class: 'input', style: 'width:auto;height:34px' }, h('option', { value: '' }, 'All industries'), INDUSTRIES.map((i) => h('option', { value: i }, i)));
   indSel.onchange = () => { industry = indSel.value; t.render(); renderSummary(); };
+  const segSel = h('select', { class: 'input', style: 'width:auto;height:34px' }, h('option', { value: '' }, 'Any trend'), SEGMENTS.map((x) => h('option', { value: x.id, selected: seg === x.id ? true : null }, x.label)));
+  segSel.onchange = () => { seg = segSel.value; t.render(); renderSummary(); };
+  const tagSel = h('select', { class: 'input', style: 'width:auto;height:34px' }, h('option', { value: '' }, 'Any tag'), db.tags.map((x) => h('option', { value: x.id, selected: tagId === x.id ? true : null }, `${x.name} (${tagRows(x).length})`)));
+  tagSel.onchange = () => { tagId = tagSel.value; inTag = tagSet(); t.render(); renderSummary(); };
   root.append(h('div', { class: 'page' },
     toolbar('Search accounts, cities, contacts…', (v) => { q = v; t.render(); },
-      seg([['all', 'All'], ['active', 'Active'], ['cooling', 'Cooling'], ['lapsed', 'Lapsed']], () => status, (v) => { status = v; t.render(); renderSummary(); }),
-      indSel,
+      segF([['all', 'All'], ['active', 'Active'], ['cooling', 'Cooling'], ['lapsed', 'Lapsed']], () => status, (v) => { status = v; t.render(); renderSummary(); }),
+      segSel, tagSel, indSel,
       h('div', { class: 'spacer' }),
       h('button', { class: 'btn primary', onclick: () => openForm('accounts', null, {}, (a) => openAccount(a.id)) }, ic('plus'), 'New account')),
     summary, t.el));
   renderSummary();
-  return { onKey: t.onKey, refresh: () => { t.render(); renderSummary(); } };
+  return { onKey: t.onKey, refresh: () => { inTag = tagSet(); t.render(); renderSummary(); } };
 }
 
 // ===================== CONTACTS =====================
@@ -71,6 +82,8 @@ export function contactsView(root) {
   const t = dataTable([
     { key: 'name', label: 'Name', sort: (c) => c.lastName + c.firstName, render: (c) => h('div', { class: 'cell-main' }, avatar(fullName(c), 'round'), h('div', null, h('div', { class: 't' }, fullName(c), c.primary ? h('span', { class: 'chip accent', style: 'margin-left:8px;height:18px' }, 'Primary') : null), h('div', { class: 's' }, c.title))) },
     { key: 'account', label: 'Account', sort: (c) => (accountOf(c) || {}).name || '', render: (c) => { const a = accountOf(c); return a ? h('span', null, a.name) : h('span', { class: 'faint' }, '—'); } },
+    { key: 'touch', label: 'Last touch', defaultDir: 'desc', sort: (c) => (activitiesFor({ contactId: c.id })[0] || {}).at, render: (c) => { const x = activitiesFor({ contactId: c.id })[0]; return x ? h('span', { class: 'touch-cell' }, typeIcon(x.type), h('span', null, ago(x.at.slice(0, 10))), h('span', { class: 'faint ellip' }, x.note)) : h('span', { class: 'faint' }, 'never'); } },
+    { key: 'next', label: 'Next to-do', hideSm: true, sort: (c) => (openTasksFor({ contactId: c.id })[0] || {}).due, render: (c) => { const tk = openTasksFor({ contactId: c.id })[0]; if (!tk) return h('span', { class: 'faint' }, '—'); const d = dueLabel(tk.due); return h('span', { class: 'next-cell d-' + d.k }, h('b', null, d.t), ' ', h('span', { class: 'muted ellip' }, tk.title)); } },
     { key: 'email', label: 'Email', hideSm: true, sort: (c) => c.email, render: (c) => h('span', { class: 'muted' }, c.email) },
     { key: 'phone', label: 'Phone', hideSm: true, sort: (c) => c.phone, render: (c) => h('span', { class: 'muted num' }, c.phone) },
     { key: 'city', label: 'City', hideSm: true, sort: (c) => (accountOf(c) || {}).city || '', render: (c) => h('span', { class: 'muted' }, (accountOf(c) || {}).city || '—') },
@@ -112,7 +125,7 @@ export function leadsView(root) {
   const open = db.leads.filter((l) => !['Converted', 'Unqualified'].includes(l.status));
   root.append(h('div', { class: 'page' },
     toolbar('Search leads…', (v) => { q = v; t.render(); },
-      seg([['open', 'Open'], ['New', 'New'], ['Working', 'Working'], ['Qualified', 'Qualified'], ['Converted', 'Converted'], ['all', 'All']], () => status, (v) => { status = v; t.render(); }),
+      segF([['open', 'Open'], ['New', 'New'], ['Working', 'Working'], ['Qualified', 'Qualified'], ['Converted', 'Converted'], ['all', 'All']], () => status, (v) => { status = v; t.render(); }),
       h('div', { class: 'spacer' }), h('button', { class: 'btn primary', onclick: () => openForm('leads', null, {}, (l) => openLead(l.id)) }, ic('plus'), 'New lead')),
     h('div', { class: 'summary' }, h('span', null, h('b', null, open.length), ' open leads'), h('span', null, h('b', null, moneyK(open.reduce((s, l) => s + (l.estValue || 0), 0))), ' estimated value'), h('span', null, h('b', null, db.leads.filter((l) => l.source === 'AI prospecting').length), ' from AI prospecting')),
     t.el));
@@ -156,7 +169,7 @@ export function oppsView(root) {
   }
   root.append(h('div', { class: 'page', style: 'max-width:none' },
     toolbar('Search deals…', (v) => { q = v; render(); },
-      seg([['board', 'Board'], ['table', 'Table']], () => oppMode, (v) => { oppMode = v; render(); }),
+      segF([['board', 'Board'], ['table', 'Table']], () => oppMode, (v) => { oppMode = v; render(); }),
       h('div', { class: 'spacer' }), h('button', { class: 'btn primary', onclick: () => openForm('opportunities', null, {}, (o) => openOpp(o.id)) }, ic('plus'), 'New deal')),
     summary, host));
   render(); renderSummary();
