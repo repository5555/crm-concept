@@ -87,6 +87,8 @@ const P = {
   checksq: '<rect x="4.5" y="4.5" width="15" height="15" rx="2.5"/><path d="m8.5 12.2 2.5 2.5 4.8-5"/>',
   activity: '<path d="M4 6h3M4 12h3M4 18h3M10 6h10M10 12h10M10 18h6"/>',
   log: '<path d="M12 5v14M5 12h14"/><circle cx="12" cy="12" r="9.5"/>',
+  gauge: '<path d="M3.5 17a8.5 8.5 0 1 1 17 0"/><path d="m12 17 4.2-5.2"/><circle cx="12" cy="17" r="1.3" fill="currentColor"/><path d="M6.2 11.2l1.2.8M12 6v1.5M17.8 11.2l-1.2.8"/>',
+  news: '<path d="M4 5h12.5v14H6a2 2 0 0 1-2-2z"/><path d="M16.5 9H20v8a2 2 0 0 1-2 2h-1.5"/><path d="M7.5 9h5.5M7.5 12.5h5.5M7.5 16h3.5"/>',
 };
 export function icon(name, cls = '') {
   return `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[name] || ''}</svg>`;

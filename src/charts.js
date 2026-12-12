@@ -32,7 +32,7 @@ function niceMax(v) {
  * Monthly bar chart. values/labels oldest → newest; the last bar is the
  * month in progress and is drawn hatched.
  */
-export function barChart(values, labels, { height = 170, fmt = moneyK, partialLast = true, compare = null, unit = 'Revenue' } = {}) {
+export function barChart(values, labels, { height = 170, fmt = moneyK, partialLast = true, compare = null, unit = 'Revenue', labelFmt = null, compareLabel = 'Same month last year' } = {}) {
   const max = niceMax(Math.max(...values, ...(compare || []), 1));
   const ticks = [max, max / 2, 0];
   const n = values.length;
@@ -44,13 +44,13 @@ export function barChart(values, labels, { height = 170, fmt = moneyK, partialLa
       const bar = h('div', { class: 'bc-col' + (partial ? ' partial' : '') },
         h('div', { class: 'bc-bar', style: `height:${Math.max(v > 0 ? 1.5 : 0, (v / max) * 100)}%` }));
       bar.addEventListener('pointermove', (e) => showTip(e,
-        h('div', { class: 'th' }, monthName(labels[i], true) + (partial ? ' · month to date' : '')),
+        h('div', { class: 'th' }, (labelFmt ? labelFmt(labels[i], true) : monthName(labels[i], true)) + (partial ? (labelFmt ? ' · so far' : ' · month to date') : '')),
         tipRow(unit, fmt(v)),
-        compare ? tipRow('Same month last year', fmt(compare[i])) : null));
+        compare ? tipRow(compareLabel, fmt(compare[i])) : null));
       bar.addEventListener('pointerleave', hideTip);
       return bar;
     })));
-  const axis = h('div', { class: 'bc-axis' }, labels.map((l, i) => h('span', null, i % every === (n - 1) % every ? monthName(l, l.slice(5, 7) === '01' || i === n - 1) : '')));
+  const axis = h('div', { class: 'bc-axis' }, labels.map((l, i) => h('span', null, i % every === (n - 1) % every ? (labelFmt ? labelFmt(l, false) : monthName(l, l.slice(5, 7) === '01' || i === n - 1)) : '')));
   return h('div', { class: 'bar-chart' }, plot, axis);
 }
 

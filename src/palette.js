@@ -12,7 +12,7 @@ import { micButton } from './voice.js';
 import { openLog } from './views/activity.js';
 
 const NAV = [
-  ['Today', 'today', 'inbox', 'G T'], ['Activity log', 'activity', 'activity', 'G Y'], ['Pulse', 'pulse', 'pulse', 'G P'], ['Tags', 'tags', 'tag', 'G G'],
+  ['Today', 'today', 'inbox', 'G T'], ['Weekly briefing', 'briefing', 'news', 'G B'], ['Rep scorecard', 'scorecard', 'gauge', 'G R'], ['Activity log', 'activity', 'activity', 'G Y'], ['Pulse', 'pulse', 'pulse', 'G P'], ['Tags', 'tags', 'tag', 'G G'],
   ['Map', 'map', 'map', 'G M'], ['Accounts', 'accounts', 'building', 'G A'], ['Contacts', 'contacts', 'users', 'G C'],
   ['Leads', 'leads', 'funnel', 'G L'], ['Opportunities', 'opportunities', 'target', 'G O'], ['Lists', 'lists', 'list', 'G S'],
 ];

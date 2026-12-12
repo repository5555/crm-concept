@@ -12,6 +12,7 @@ import { REPS } from '../config.js';
 import { micButton } from '../voice.js';
 import { openAlerts, resolveAlert, reopenAlert } from '../tags.js';
 import { go } from '../router.js';
+import { briefingSeen, markBriefingSeen, priorities, weekStart } from '../insights.js';
 
 let openers = {};
 /** records.js registers its drawer openers here (avoids an import cycle). */
@@ -301,7 +302,14 @@ export function todayView(root) {
 
     const repSeg = h('div', { class: 'seg rep-seg' }, [...REPS.map((r) => [r, first(r)]), ['all', 'Everyone']].map(([v, l]) => h('button', { class: who === v ? 'on' : '', onclick: () => setMe(v) }, l)));
     const d = new Date();
-    page.replaceChildren(
+    const showBrief = !briefingSeen();
+    const brief = showBrief ? h('div', { class: 'brief-banner' },
+      h('span', { class: 'bb-ico', html: icon('news') }),
+      h('div', { class: 'bb-txt' }, h('b', null, `Your weekly briefing for the week of ${fmtDate(weekStart(), false)} is ready`),
+        h('span', null, `Last week's numbers, what changed in your book, and ${priorities(who, 5).length} accounts worth a call — with what to ask.`)),
+      h('a', { class: 'btn primary sm', href: '#/briefing' }, 'Read it'),
+      h('button', { class: 'btn ghost sm icon', title: 'Hide until next week', onclick: () => { markBriefingSeen(); render(); } }, ic('x'))) : null;
+    page.replaceChildren(...[brief,
       h('div', { class: 'today-head' },
         h('div', null,
           h('div', { class: 'eyebrow' }, d.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })),
@@ -338,7 +346,7 @@ export function todayView(root) {
           }) : h('div', { class: 'empty' }, h('b', null, 'No alerts'), 'Nothing new from your tag rules.'))),
       h('section', { class: 'panel', style: 'margin-top:16px' },
         h('div', { class: 'panel-head' }, h('h3', null, ic('activity'), 'Logged recently'), h('a', { class: 'link', href: '#/activity' }, 'Open activity log')),
-        timeline(myActs.slice(0, 200).filter((x) => x.at.slice(0, 10) >= addDays(today, -2)), { showAccount: true, limit: 12 })));
+        timeline(myActs.slice(0, 200).filter((x) => x.at.slice(0, 10) >= addDays(today, -2)), { showAccount: true, limit: 12 }))].filter(Boolean));
   }
 
   function alertRow(al) {

@@ -19,6 +19,16 @@ Then open http://localhost:5180. (In Claude Code the `demo-crm` entry in
   "add a to-do" line that understands *"Call Kara at Ridgeline Friday about the
   quote"*, and **alerts** raised by tag rules (log, turn into a to-do, or
   dismiss). Switch rep at the top.
+- **Weekly briefing** — every Monday-style recap for a rep or the team: last
+  week's sales vs a usual week, touches, the quarter goal, what changed (first
+  buys, big orders, sharp drops, accounts going quiet), this week's to-dos, and
+  the **top 5 accounts to call** with the reasons and a suggested question.
+  Copy it as text for an email, or print it. A banner on Today flags it once a
+  week.
+- **Rep scorecard** — each rep side by side: touches (and mix), to-dos done,
+  overdue, A & B account coverage, book sales, quarter goal vs pace, growing vs
+  shrinking; plus a detail panel with weekly touches and accounts going cold.
+  The demo goal is the same quarter last year + 8%.
 - **Log activity** (`L` anywhere, or the + button on phones) — call / email /
   text / visit / note, timestamped automatically, a one-line note with quick
   outcome chips, and an optional next to-do (tomorrow, 3 days, next week…).
@@ -42,7 +52,7 @@ Then open http://localhost:5180. (In Claude Code the `demo-crm` entry in
   within 10 miles"* or *"DeWalt customers who never bought Milwaukee"*
   (Ctrl K anywhere, `V` to speak, or the Lists page).
 - **Keyboard** — `L` log, `V` voice, Ctrl K / `/` search & ask, `G` then
-  `T Y P M A C L O G S` to jump, `N` new record, `D` day/night, `?` for all.
+  `T B Y P R M A C L O G S` to jump, `N` new record, `D` day/night, `?` for all.
 
 **Trend** compares an account's last 6 months with the same 6 months a year
 earlier (±35% = growing / shrinking). Voice input uses the browser's built-in

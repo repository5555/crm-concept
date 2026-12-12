@@ -13,18 +13,24 @@ import { openAccount, openContact, openLead, openOpp, drawerContext } from './vi
 import { todayView, activityView, openLog, registerOpeners } from './views/activity.js';
 import { tagsView, registerTagOpeners } from './views/tags.js';
 import { pulseView, registerPulseOpeners } from './views/pulse.js';
+import { scorecardView, registerScorecardOpeners } from './views/scorecard.js';
+import { briefingView, registerBriefingOpeners } from './views/briefing.js';
 import { openAlerts } from './tags.js';
 import { closeDrawer } from './ui.js';
 
 registerOpeners({ account: openAccount, contact: openContact });
 registerTagOpeners(openAccount);
 registerPulseOpeners(openAccount);
+registerScorecardOpeners(openAccount);
+registerBriefingOpeners(openAccount);
 
 const NAV = [
   { id: 'today', label: 'Today', icon: 'inbox', key: 't', title: 'My queue', count: () => db.tasks.filter((t) => !t.done && mine(t.owner) && t.due <= todayISO()).length + openAlerts(me()).length, hot: true },
+  { id: 'briefing', label: 'Briefing', icon: 'news', key: 'b', title: 'Weekly briefing' },
   { id: 'activity', label: 'Activity', icon: 'activity', key: 'y', title: 'Activity log' },
   { id: 'map', label: 'Map', icon: 'map', key: 'm', title: 'Territory map', group: 'Territory' },
   { id: 'pulse', label: 'Pulse', icon: 'pulse', key: 'p', title: 'Pulse' },
+  { id: 'scorecard', label: 'Scorecard', icon: 'gauge', key: 'r', title: 'Rep scorecard' },
   { id: 'accounts', label: 'Accounts', icon: 'building', key: 'a', count: () => db.accounts.length, group: 'Records' },
   { id: 'contacts', label: 'Contacts', icon: 'users', key: 'c', count: () => db.contacts.length },
   { id: 'leads', label: 'Leads', icon: 'funnel', key: 'l', count: () => db.leads.filter((l) => !['Converted', 'Unqualified'].includes(l.status)).length },
@@ -110,6 +116,8 @@ function mount(route) {
     case 'pulse': view = pulseView(root, route); break;
     case 'tags': view = tagsView(root, route.param); break;
     case 'activity': view = activityView(root); break;
+    case 'scorecard': view = scorecardView(root); break;
+    case 'briefing': view = briefingView(root); break;
     default: route.view = 'today'; view = todayView(root);
   }
   current = { route, view };
@@ -134,7 +142,7 @@ function showShortcuts() {
   const row = (k, d) => h('div', { style: 'display:flex;justify-content:space-between;gap:20px;padding:7px 0;border-bottom:1px solid var(--line)' }, h('span', { class: 'muted' }, d), h('span', null, k.split(' ').map((x) => h('kbd', { style: 'margin-left:4px' }, x))));
   openModal('Keyboard shortcuts', h('div', null,
     row('L', 'Log an activity (for the open account/contact)'), row('V', 'Ask by voice'),
-    row('Ctrl K', 'Search, jump, or ask for a list'), row('/', 'Search / ask'), row('G T', 'Go to Today'), row('G Y', 'Go to activity log'), row('G P', 'Go to Pulse'), row('G G', 'Go to tags'), row('G M', 'Go to map'), row('G A', 'Go to accounts'), row('G C', 'Go to contacts'),
+    row('Ctrl K', 'Search, jump, or ask for a list'), row('/', 'Search / ask'), row('G T', 'Go to Today'), row('G B', 'Go to weekly briefing'), row('G Y', 'Go to activity log'), row('G R', 'Go to rep scorecard'), row('G P', 'Go to Pulse'), row('G G', 'Go to tags'), row('G M', 'Go to map'), row('G A', 'Go to accounts'), row('G C', 'Go to contacts'),
     row('G L', 'Go to leads'), row('G O', 'Go to opportunities'), row('G S', 'Go to lists'), row('N', 'New record (on list pages)'),
     row('↑ ↓ / J K', 'Move through a table'), row('Enter', 'Open selected row'), row('+ − 0', 'Zoom map / back to store'), row('D', 'Day / night shift (light / dark)'), row('Esc', 'Close panel')));
 }
