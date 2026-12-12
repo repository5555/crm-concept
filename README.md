@@ -19,6 +19,15 @@ Then open http://localhost:5180. (In Claude Code the `demo-crm` entry in
   "add a to-do" line that understands *"Call Kara at Ridgeline Friday about the
   quote"*, and **alerts** raised by tag rules (log, turn into a to-do, or
   dismiss). Switch rep at the top.
+- **Simple mode** — one tap (top right, or "Switch to Simple mode" under More
+  on a phone) turns the CRM into a single focused feed for reps, like a phone's
+  notification screen: **Do now** (to-dos due today or late), **Worth a call**
+  (accounts picked from alerts and buying signals), and **Coming up this week**.
+  Every card says what to do, **why**, and what to **ask**, with big buttons:
+  Call → "How did it go?" (Talked / Left voicemail / No answer — a missed call
+  sets a try-again reminder for two days later), Done, Tomorrow, or ✕ for
+  "not needed". On a phone, swipe a card left for tomorrow or right to finish
+  a to-do. "Detailed" switches back to the full CRM.
 - **Weekly briefing** — every Monday-style recap for a rep or the team: last
   week's sales vs a usual week, touches, the quarter goal, what changed (first
   buys, big orders, sharp drops, accounts going quiet), this week's to-dos, and

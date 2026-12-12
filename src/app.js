@@ -15,6 +15,7 @@ import { tagsView, registerTagOpeners } from './views/tags.js';
 import { pulseView, registerPulseOpeners } from './views/pulse.js';
 import { scorecardView, registerScorecardOpeners } from './views/scorecard.js';
 import { briefingView, registerBriefingOpeners } from './views/briefing.js';
+import { simpleView } from './views/simple.js';
 import { openAlerts } from './tags.js';
 import { closeDrawer } from './ui.js';
 
@@ -44,6 +45,15 @@ const NEW_KIND = { accounts: 'accounts', contacts: 'contacts', leads: 'leads', o
 const OPENERS = { accounts: openAccount, contacts: openContact, leads: openLead, opportunities: openOpp };
 
 let current = null; // { route, view }
+// Simple mode: one focused feed for reps; Detailed: the full CRM.
+const MODE_KEY = 'ironside-mode';
+const isSimple = () => localStorage.getItem(MODE_KEY) === 'simple';
+function setMode(m) {
+  localStorage.setItem(MODE_KEY, m);
+  moreOpen = false;
+  if (m === 'detailed' && current && current.route.view === 'simple') go('today');
+  else mount(current ? current.route : parseHash());
+}
 const $ = (id) => document.getElementById(id);
 
 function renderSidebar(route) {
@@ -84,6 +94,7 @@ function renderMore(route) {
   sheet.replaceChildren(h('div', { class: 'ms-scrim', onclick: () => { moreOpen = false; renderMore(route); } }),
     h('div', { class: 'ms-panel' },
       h('div', { class: 'ms-grid' }, NAV.filter((n) => !TABS.includes(n.id)).map((n) => h('a', { class: route.view === n.id ? 'active' : '', href: '#/' + n.id, onclick: () => { moreOpen = false; renderMore(route); } }, h('span', { style: 'display:contents', html: icon(n.icon) }), n.label))),
+      h('button', { class: 'btn primary ms-simple', onclick: () => setMode('simple') }, ic('checksq'), 'Switch to Simple mode'),
       h('div', { class: 'ms-foot' },
         h('button', { class: 'btn', onclick: () => { moreOpen = false; renderMore(route); toggleTheme(); } }, ic(document.documentElement.dataset.theme === 'dark' ? 'sun' : 'moon'), document.documentElement.dataset.theme === 'dark' ? 'Day shift' : 'Night shift'),
         h('button', { class: 'btn ghost', onclick: async () => { moreOpen = false; renderMore(route); if (await confirmDialog('Reset demo data?', 'All edits, new records and lists you made will be discarded and the original demo data restored.', 'Reset')) resetData(); } }, ic('refresh'), 'Reset demo'))));
@@ -97,6 +108,7 @@ function renderTopbar(route) {
     h('div', { class: 'ask-trigger', role: 'button', tabindex: '0', onclick: () => openPalette(), onkeydown: (e) => { if (e.key === 'Enter') openPalette(); } },
       h('span', { style: 'display:contents', html: icon('magic') }), h('span', { class: 'at-text' }, 'Search or ask — “growing accounts within 10 miles”'), h('kbd', null, 'Ctrl K')),
     h('button', { class: 'mic top-mic', title: 'Ask by voice (V)', 'aria-label': 'Ask by voice', onclick: () => openPalette('', { listen: true }) }, ic('mic')),
+    h('button', { class: 'btn mode-btn', title: 'Simple mode: just what to do today, and why', onclick: () => setMode('simple') }, ic('checksq'), h('span', null, 'Simple mode')),
   );
 }
 
@@ -106,6 +118,14 @@ function mount(route) {
   root.replaceChildren();
   root.scrollTop = 0;
   let view;
+  document.body.classList.toggle('simple', isSimple());
+  if (isSimple()) {
+    view = simpleView(root, { onDetailed: () => setMode('detailed') });
+    current = { route, view };
+    document.title = `Simple · ${STORE.short} CRM`;
+    renderSidebar(route);
+    return;
+  }
   switch (route.view) {
     case 'accounts': view = accountsView(root, route); break;
     case 'contacts': view = contactsView(root); break;
