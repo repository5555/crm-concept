@@ -112,8 +112,16 @@ function renderTopbar(route) {
     h('div', { class: 'ask-trigger', role: 'button', tabindex: '0', onclick: () => openPalette(), onkeydown: (e) => { if (e.key === 'Enter') openPalette(); } },
       h('span', { style: 'display:contents', html: icon('magic') }), h('span', { class: 'at-text' }, 'Search or ask — “growing accounts within 10 miles”'), h('kbd', null, 'Ctrl K')),
     h('button', { class: 'mic top-mic', title: 'Ask by voice (V)', 'aria-label': 'Ask by voice', onclick: () => openPalette('', { listen: true }) }, ic('mic')),
+    themeButton('theme-btn'),
     impactButton(),
   );
+}
+
+// light / dark switch: the sun shows in the dark theme (go light), the moon in the light one
+const isDark = () => document.documentElement.dataset.theme !== 'light';
+function themeButton(cls) {
+  const label = isDark() ? 'Switch to light mode (D)' : 'Switch to dark mode (D)';
+  return h('button', { class: cls, title: label, 'aria-label': label, onclick: toggleTheme }, ic(isDark() ? 'sun' : 'moon'));
 }
 
 function impactButton() {
@@ -131,7 +139,7 @@ function mount(route) {
   if (route.view === 'impact') localStorage.setItem(MODE_KEY, 'impact');
   document.body.classList.toggle('impact', isImpact());
   if (isImpact()) {
-    view = impactView(root, { onDetailed: () => setMode('detailed') });
+    view = impactView(root, { onDetailed: () => setMode('detailed'), themeButton: () => themeButton('ip-theme') });
     current = { route, view };
     document.title = `Impact 10 · ${STORE.short} CRM`;
     renderSidebar(route);
@@ -162,11 +170,13 @@ const MARK = '<svg width="22" height="22" viewBox="0 0 32 32" aria-hidden="true"
 
 function toggleTheme() {
   const r = document.documentElement;
-  r.dataset.theme = r.dataset.theme === 'dark' ? 'light' : 'dark';
+  r.dataset.theme = isDark() ? 'light' : 'dark';
   localStorage.setItem('ironside-theme', r.dataset.theme);
   document.querySelector('meta[name=theme-color]').content = r.dataset.theme === 'dark' ? '#151412' : '#ECE8DF';
   window.dispatchEvent(new Event('themechange'));
   renderSidebar(current.route);
+  if (isImpact()) { if (current.view && current.view.refresh) current.view.refresh(); }
+  else renderTopbar(current.route);
 }
 
 function showShortcuts() {

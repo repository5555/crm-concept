@@ -1074,7 +1074,12 @@ body.impact .toasts { bottom: calc(18px + env(safe-area-inset-bottom)); }
 .ip-spacer { flex: 1; }
 .ip-rep { height: 34px; max-width: 46vw; padding: 0 8px; border: 1px solid var(--line-2); border-radius: 2px; background: var(--panel); color: var(--text); font: inherit; font-size: 13px; font-weight: 600; }
 .ip-switch { height: 34px; display: inline-flex; align-items: center; gap: 6px; padding: 0 10px; border: 1px solid var(--line-2); border-radius: 2px; background: transparent; color: var(--text-2); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
-.ip-switch:hover { color: var(--text); border-color: var(--text-3); }
+.ip-switch:hover, .ip-theme:hover { color: var(--text); border-color: var(--text-3); }
+.ip-theme { width: 34px; height: 34px; flex: none; display: grid; place-items: center; padding: 0; border: 1px solid var(--line-2); border-radius: 2px; background: transparent; color: var(--text-2); cursor: pointer; }
+.ip-theme svg { width: 17px; height: 17px; }
+.theme-btn { width: 38px; height: 38px; flex: none; display: grid; place-items: center; padding: 0; border: 1px solid var(--line-2); border-radius: 2px; background: var(--panel); color: var(--text-2); cursor: pointer; }
+.theme-btn:hover { color: var(--text); border-color: var(--text-3); }
+.theme-btn svg { width: 18px; height: 18px; }
 .ip-switch svg { width: 15px; height: 15px; }
 
 .ip-hero { padding: 22px 0 4px; }

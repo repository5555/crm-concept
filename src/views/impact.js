@@ -13,7 +13,7 @@ const first = (s = '') => s.split(' ')[0];
 const DOW = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 const dayName = (iso) => { const d = daysBetween(todayISO(), iso); return d === 1 ? 'tomorrow' : d < 7 ? DOW[new Date(iso + 'T12:00').getDay()] : fmtDate(iso, false); };
 
-export function impactView(root, { onDetailed }) {
+export function impactView(root, { onDetailed, themeButton }) {
   const page = h('div', { class: 'ip-page' });
   root.append(page);
   const outcome = new Set(); // keys asking "how did it go?"
@@ -41,7 +41,7 @@ export function impactView(root, { onDetailed }) {
     page.replaceChildren(...[
       h('div', { class: 'ip-bar' },
         h('span', { class: 'ip-mark', html: MARK }), h('span', { class: 'ip-brand' }, 'IRONSIDE'),
-        h('span', { class: 'ip-spacer' }), repSel,
+        h('span', { class: 'ip-spacer' }), repSel, themeButton ? themeButton() : null,
         h('button', { class: 'ip-switch', onclick: onDetailed, title: 'Back to the full CRM' }, ic('table'), h('span', null, 'Full CRM'))),
 
       h('header', { class: 'ip-hero' },
