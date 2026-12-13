@@ -13,6 +13,7 @@ import { micButton } from '../voice.js';
 import { openAlerts, resolveAlert, reopenAlert } from '../tags.js';
 import { go } from '../router.js';
 import { briefingSeen, markBriefingSeen, priorities, weekStart } from '../insights.js';
+import { impactPeek } from '../impact.js';
 
 let openers = {};
 /** records.js registers its drawer openers here (avoids an import cycle). */
@@ -309,7 +310,15 @@ export function todayView(root) {
         h('span', null, `Last week's numbers, what changed in your book, and ${priorities(who, 5).length} accounts worth a call — with what to ask.`)),
       h('a', { class: 'btn primary sm', href: '#/briefing' }, 'Read it'),
       h('button', { class: 'btn ghost sm icon', title: 'Hide until next week', onclick: () => { markBriefingSeen(); render(); } }, ic('x'))) : null;
-    page.replaceChildren(...[brief,
+    const ip = impactPeek(who);
+    const impact = h('a', { class: 'impact-banner', href: '#/impact' },
+      h('span', { class: 'ib-bolt', html: icon('bolt') }),
+      h('span', { class: 'ib-txt' },
+        h('span', { class: 'ib-kicker' }, 'Impact 10', h('i', null, ip.left ? (ip.round ? `${ip.left} left in round ${ip.round}` : `${ip.left} moves ready`) : 'Round done')),
+        ip.next ? h('b', null, ip.next.title) : h('b', null, 'Get your next ten moves'),
+        h('span', null, ip.next ? ip.next.why[0] : 'Ranked by what’s at stake, with the reason for each one.')),
+      h('span', { class: 'ib-go' }, ip.round ? 'Keep going' : 'Start', ic('arrow')));
+    page.replaceChildren(...[impact, brief,
       h('div', { class: 'today-head' },
         h('div', null,
           h('div', { class: 'eyebrow' }, d.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })),

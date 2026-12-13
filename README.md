@@ -19,15 +19,18 @@ Then open http://localhost:5180. (In Claude Code the `demo-crm` entry in
   "add a to-do" line that understands *"Call Kara at Ridgeline Friday about the
   quote"*, and **alerts** raised by tag rules (log, turn into a to-do, or
   dismiss). Switch rep at the top.
-- **Simple mode** — one tap (top right, or "Switch to Simple mode" under More
-  on a phone) turns the CRM into a single focused feed for reps, like a phone's
-  notification screen: **Do now** (to-dos due today or late), **Worth a call**
-  (accounts picked from alerts and buying signals), and **Coming up this week**.
-  Every card says what to do, **why**, and what to **ask**, with big buttons:
-  Call → "How did it go?" (Talked / Left voicemail / No answer — a missed call
-  sets a try-again reminder for two days later), Done, Tomorrow, or ✕ for
-  "not needed". On a phone, swipe a card left for tomorrow or right to finish
-  a to-do. "Detailed" switches back to the full CRM.
+- **Impact 10** — *what should I be doing right now, and why?* The yellow
+  ⚡ button (top right, the banner on Today, "Impact 10" under More on a
+  phone, or `I`) shows a rep's **ten best moves**, ranked by what's at stake:
+  late promises, money slipping away, quotes waiting on a yes, new leads,
+  customers trying something new, top accounts nobody has called. Every card
+  spells out **why it's on your list** in plain words, **the goal**, what to
+  **say**, and the dollars involved. Big buttons: Call → "How did it go?"
+  (Talked / Left voicemail / No answer — a missed call sets a try-again
+  reminder two days out), Done, Log it, Tomorrow, or ✕ for "not needed", all
+  with Undo. Finish the ten and **Give me 10 more** lines up the next round.
+  Work done in the full CRM ticks cards off automatically. On a phone, swipe
+  left for tomorrow or right to finish a to-do.
 - **Weekly briefing** — every Monday-style recap for a rep or the team: last
   week's sales vs a usual week, touches, the quarter goal, what changed (first
   buys, big orders, sharp drops, accounts going quiet), this week's to-dos, and
@@ -60,7 +63,7 @@ Then open http://localhost:5180. (In Claude Code the `demo-crm` entry in
 - **Ask for a list** — type or **say** a request such as *"growing accounts
   within 10 miles"* or *"DeWalt customers who never bought Milwaukee"*
   (Ctrl K anywhere, `V` to speak, or the Lists page).
-- **Keyboard** — `L` log, `V` voice, Ctrl K / `/` search & ask, `G` then
+- **Keyboard** — `I` Impact 10, `L` log, `V` voice, Ctrl K / `/` search & ask, `G` then
   `T B Y P R M A C L O G S` to jump, `N` new record, `D` day/night, `?` for all.
 
 **Trend** compares an account's last 6 months with the same 6 months a year

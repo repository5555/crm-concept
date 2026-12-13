@@ -78,7 +78,7 @@ export function repStats(owner, days) {
 export const teamStats = (days) => REPS.map((r) => repStats(r, days));
 
 // ---------- who to call next ----------
-const GOES_WITH = {
+export const GOES_WITH = {
   'Power Tools': 'extra batteries, blades or bits', 'Air Compressors': 'hoses, fittings or a dryer', 'Air Tools': 'hoses, couplers or a bigger compressor',
   Generators: 'cords, a transfer switch or a cover', 'Pressure Washers': 'detergent, a surface cleaner or a longer hose', Welding: 'wire, tips or PPE',
   'Material Handling': 'a second cart or straps', Lighting: 'spare batteries or stands', 'Blades & Abrasives': 'a bulk pack at a better price',

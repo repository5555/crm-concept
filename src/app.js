@@ -15,7 +15,8 @@ import { tagsView, registerTagOpeners } from './views/tags.js';
 import { pulseView, registerPulseOpeners } from './views/pulse.js';
 import { scorecardView, registerScorecardOpeners } from './views/scorecard.js';
 import { briefingView, registerBriefingOpeners } from './views/briefing.js';
-import { simpleView } from './views/simple.js';
+import { impactView } from './views/impact.js';
+import { impactPeek } from './impact.js';
 import { openAlerts } from './tags.js';
 import { closeDrawer } from './ui.js';
 
@@ -45,13 +46,16 @@ const NEW_KIND = { accounts: 'accounts', contacts: 'contacts', leads: 'leads', o
 const OPENERS = { accounts: openAccount, contacts: openContact, leads: openLead, opportunities: openOpp };
 
 let current = null; // { route, view }
-// Simple mode: one focused feed for reps; Detailed: the full CRM.
+// Impact 10: ten ranked moves with the why; Detailed: the full CRM.
+// (#/impact opens it; older saves said 'simple'.)
 const MODE_KEY = 'ironside-mode';
-const isSimple = () => localStorage.getItem(MODE_KEY) === 'simple';
+const isImpact = () => ['impact', 'simple'].includes(localStorage.getItem(MODE_KEY));
 function setMode(m) {
   localStorage.setItem(MODE_KEY, m);
   moreOpen = false;
-  if (m === 'detailed' && current && current.route.view === 'simple') go('today');
+  renderMore(current ? current.route : parseHash());
+  if (m === 'impact') go('impact');
+  else if (current && current.route.view === 'impact') go('today');
   else mount(current ? current.route : parseHash());
 }
 const $ = (id) => document.getElementById(id);
@@ -94,7 +98,7 @@ function renderMore(route) {
   sheet.replaceChildren(h('div', { class: 'ms-scrim', onclick: () => { moreOpen = false; renderMore(route); } }),
     h('div', { class: 'ms-panel' },
       h('div', { class: 'ms-grid' }, NAV.filter((n) => !TABS.includes(n.id)).map((n) => h('a', { class: route.view === n.id ? 'active' : '', href: '#/' + n.id, onclick: () => { moreOpen = false; renderMore(route); } }, h('span', { style: 'display:contents', html: icon(n.icon) }), n.label))),
-      h('button', { class: 'btn primary ms-simple', onclick: () => setMode('simple') }, ic('checksq'), 'Switch to Simple mode'),
+      h('button', { class: 'impact-cta ms-impact', onclick: () => setMode('impact') }, ic('bolt'), h('span', null, 'Impact 10', h('small', null, 'What to do right now, and why'))),
       h('div', { class: 'ms-foot' },
         h('button', { class: 'btn', onclick: () => { moreOpen = false; renderMore(route); toggleTheme(); } }, ic(document.documentElement.dataset.theme === 'dark' ? 'sun' : 'moon'), document.documentElement.dataset.theme === 'dark' ? 'Day shift' : 'Night shift'),
         h('button', { class: 'btn ghost', onclick: async () => { moreOpen = false; renderMore(route); if (await confirmDialog('Reset demo data?', 'All edits, new records and lists you made will be discarded and the original demo data restored.', 'Reset')) resetData(); } }, ic('refresh'), 'Reset demo'))));
@@ -108,8 +112,14 @@ function renderTopbar(route) {
     h('div', { class: 'ask-trigger', role: 'button', tabindex: '0', onclick: () => openPalette(), onkeydown: (e) => { if (e.key === 'Enter') openPalette(); } },
       h('span', { style: 'display:contents', html: icon('magic') }), h('span', { class: 'at-text' }, 'Search or ask — “growing accounts within 10 miles”'), h('kbd', null, 'Ctrl K')),
     h('button', { class: 'mic top-mic', title: 'Ask by voice (V)', 'aria-label': 'Ask by voice', onclick: () => openPalette('', { listen: true }) }, ic('mic')),
-    h('button', { class: 'btn mode-btn', title: 'Simple mode: just what to do today, and why', onclick: () => setMode('simple') }, ic('checksq'), h('span', null, 'Simple mode')),
+    impactButton(),
   );
+}
+
+function impactButton() {
+  const p = impactPeek(me());
+  return h('button', { class: 'impact-btn', title: 'Impact 10 — your next ten moves, ranked, with the why (I)', onclick: () => setMode('impact') },
+    ic('bolt'), h('span', { class: 'ib-l' }, 'Impact 10'), p.left ? h('b', { class: 'ib-n', 'aria-label': `${p.left} to do` }, p.left) : null);
 }
 
 function mount(route) {
@@ -118,11 +128,12 @@ function mount(route) {
   root.replaceChildren();
   root.scrollTop = 0;
   let view;
-  document.body.classList.toggle('simple', isSimple());
-  if (isSimple()) {
-    view = simpleView(root, { onDetailed: () => setMode('detailed') });
+  if (route.view === 'impact') localStorage.setItem(MODE_KEY, 'impact');
+  document.body.classList.toggle('impact', isImpact());
+  if (isImpact()) {
+    view = impactView(root, { onDetailed: () => setMode('detailed') });
     current = { route, view };
-    document.title = `Simple · ${STORE.short} CRM`;
+    document.title = `Impact 10 · ${STORE.short} CRM`;
     renderSidebar(route);
     return;
   }
@@ -161,7 +172,7 @@ function toggleTheme() {
 function showShortcuts() {
   const row = (k, d) => h('div', { style: 'display:flex;justify-content:space-between;gap:20px;padding:7px 0;border-bottom:1px solid var(--line)' }, h('span', { class: 'muted' }, d), h('span', null, k.split(' ').map((x) => h('kbd', { style: 'margin-left:4px' }, x))));
   openModal('Keyboard shortcuts', h('div', null,
-    row('L', 'Log an activity (for the open account/contact)'), row('V', 'Ask by voice'),
+    row('I', 'Impact 10 — what to do right now, and why'), row('L', 'Log an activity (for the open account/contact)'), row('V', 'Ask by voice'),
     row('Ctrl K', 'Search, jump, or ask for a list'), row('/', 'Search / ask'), row('G T', 'Go to Today'), row('G B', 'Go to weekly briefing'), row('G Y', 'Go to activity log'), row('G R', 'Go to rep scorecard'), row('G P', 'Go to Pulse'), row('G G', 'Go to tags'), row('G M', 'Go to map'), row('G A', 'Go to accounts'), row('G C', 'Go to contacts'),
     row('G L', 'Go to leads'), row('G O', 'Go to opportunities'), row('G S', 'Go to lists'), row('N', 'New record (on list pages)'),
     row('↑ ↓ / J K', 'Move through a table'), row('Enter', 'Open selected row'), row('+ − 0', 'Zoom map / back to store'), row('D', 'Day / night shift (light / dark)'), row('Esc', 'Close panel')));
@@ -187,6 +198,7 @@ function onKey(e) {
     if (n) { go(n.id); return; }
   }
   if (e.key === 'd') { toggleTheme(); return; }
+  if (e.key === 'i' && !isImpact()) { setMode('impact'); return; }
   if (e.key === 'n' && NEW_KIND[current.route.view]) { const k = NEW_KIND[current.route.view]; openForm(k, null, {}, (r) => OPENERS[k](r.id)); return; }
   if (current.view && current.view.onKey && current.view.onKey(e)) e.preventDefault();
 }
@@ -205,6 +217,7 @@ async function boot() {
     if (current.view && current.view.refresh) current.view.refresh();
     rerenderDrawer();
     renderSidebar(current.route);
+    if (!isImpact()) renderTopbar(current.route);
   });
   document.addEventListener('keydown', onKey);
   mount(parseHash());
