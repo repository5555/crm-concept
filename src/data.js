@@ -25,7 +25,7 @@ export async function loadData() {
   if (saved && saved.version === 2) {
     Object.assign(db, saved.data);
   } else {
-    const res = await fetch('/data/seed.json');
+    const res = await fetch('data/seed.json');
     const seed = await res.json();
     Object.assign(db, {
       products: seed.products, accounts: seed.accounts, contacts: seed.contacts, leads: seed.leads, opportunities: seed.opportunities,
