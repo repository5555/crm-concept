@@ -10,6 +10,8 @@ import { SlippyMap, metersPerPixel } from '../slippymap.js';
 import { openAccount, openLead } from './records.js';
 import { evaluate } from '../nlq/segment.js';
 import { go } from '../router.js';
+import { shareOf, rollup, shareBand, SHARE_BANDS, pctTxt } from '../tam.js';
+import { shareBar, BAND_VAR } from './market.js';
 
 const MI = 1609.344;
 const state = { colorBy: 'trend', showLeads: false, ring: null, listId: '', tagId: '', view: null };
@@ -70,6 +72,7 @@ export function mapView(root, route) {
     if (state.colorBy === 'tier') return TIER_COLORS[a.tier];
     if (state.colorBy === 'brand') return brandColor(m.brands[0] ? m.brands[0].key : '');
     if (state.colorBy === 'trend') return SEG_COLORS[m.segment];
+    if (state.colorBy === 'share') return BAND_VAR[shareBand(shareOf(a).pen)];
     return STATUS_COLORS[m.status];
   }
   let visible = new Set();
@@ -79,13 +82,15 @@ export function mapView(root, route) {
     mkEls.clear();
     const seg = segmentIds();
     const maxS = Math.max(1, ...db.accounts.map((a) => metrics(a).spend12));
+    const maxT = Math.max(1, ...db.accounts.map((a) => shareOf(a).tam));
     visible = new Set();
     // smaller markers on top
     const accs = db.accounts.slice().sort((a, b) => metrics(b).spend12 - metrics(a).spend12);
     for (const a of accs) {
       if (a.lat == null) continue;
       const m = metrics(a);
-      const size = Math.round(11 + Math.sqrt(m.spend12 / maxS) * 15);
+      // share mode: pin size = their market; otherwise = what they spend with us
+      const size = state.colorBy === 'share' ? Math.round(9 + Math.sqrt(shareOf(a).tam / maxT) * 22) : Math.round(11 + Math.sqrt(m.spend12 / maxS) * 15);
       const inRing = !state.ring || m.distance <= state.ring;
       const inSeg = !seg || seg.has(a.id);
       const on = inRing && inSeg;
@@ -178,6 +183,7 @@ export function mapView(root, route) {
         h('div', null, h('div', { class: 'l' }, '12 months'), h('div', { class: 'v' }, moneyK(m.spend12))),
         h('div', null, h('div', { class: 'l' }, 'Lifetime'), h('div', { class: 'v' }, moneyK(m.lifetime)), h('div', { class: 'faint', style: 'font-size:11px' }, `${m.orderCount} orders`))),
       h('div', { class: 'mb' },
+        (() => { const s = shareOf(a); return h('div', null, h('div', { class: 'lbl' }, 'Share of wallet', h('span', { class: 'r' }, h('b', { style: `color:${BAND_VAR[shareBand(s.pen)]}` }, pctTxt(s.pen)), ` of ${moneyK(s.tam)} · ${moneyK(s.room)} room`)), shareBar(s.tam, s.ours, s.tam, { height: 10 })); })(),
         h('div', null, h('div', { class: 'lbl' }, 'Brands they buy'), h('div', { class: 'crit-row' }, m.brands.slice(0, 4).map((b) => brandChip(b.key, moneyK(b.spend))))),
         h('div', null, h('div', { class: 'lbl' }, 'Top products'), m.products.slice(0, 4).map((p) => h('div', { class: 'prod' }, h('span', { class: 'dot', style: `background:${brandColor(p.product.brand)};margin-top:6px;width:6px;height:6px` }), h('span', { class: 'n' }, `${p.product.brand} ${p.product.name}`), h('span', { class: 'q' }, `${num(p.qty)} × · ${fmtDate(p.last, false)}`))))),
       h('div', { class: 'mf' },
@@ -211,7 +217,7 @@ export function mapView(root, route) {
       const inBand = accs.filter((a) => { const d = metrics(a).distance; return d > lo && d <= r && (!seg || seg.has(a.id)); });
       const rec = inBand.reduce((s, a) => s + metrics(a).recent6, 0), pri = inBand.reduce((s, a) => s + metrics(a).prior6, 0);
       const segs = Object.fromEntries(SEGMENTS.map((x) => [x.id, inBand.filter((a) => metrics(a).segment === x.id).length]));
-      return { r, lo, count: inBand.length, spend: inBand.reduce((s, a) => s + metrics(a).spend12, 0), chg: pri ? (rec - pri) / pri : null, segs };
+      return { r, lo, ...rollup(inBand), count: inBand.length, spend: inBand.reduce((s, a) => s + metrics(a).spend12, 0), chg: pri ? (rec - pri) / pri : null, segs };
     });
     const beyond = accs.filter((a) => metrics(a).distance > RINGS[RINGS.length - 1] && (!seg || seg.has(a.id))).length;
     const maxSpend = Math.max(1, ...bands.map((b) => b.spend));
@@ -221,8 +227,11 @@ export function mapView(root, route) {
       h('optgroup', { label: 'Tags' }, db.tags.map((t) => h('option', { value: 'tag:' + t.id, selected: t.id === state.tagId ? true : null }, `${t.name} (${tagRows(t).length})`))),
       h('optgroup', { label: 'Saved lists' }, db.lists.map((l) => h('option', { value: l.id, selected: l.id === state.listId ? true : null }, l.name))));
     listSel.onchange = () => { const v = listSel.value; if (v.startsWith('tag:')) { state.tagId = v.slice(4); state.listId = ''; } else { state.listId = v; state.tagId = ''; } refresh(); };
-    const colorSeg = h('div', { class: 'seg', style: 'width:100%' }, [['trend', 'Trend'], ['recency', 'Recency'], ['tier', 'Tier'], ['brand', 'Brand']].map(([v, l]) => h('button', { style: 'flex:1', class: state.colorBy === v ? 'on' : '', onclick: () => { state.colorBy = v; refresh(); } }, l)));
-    const legend = state.colorBy === 'trend'
+    const colorSeg = h('div', { class: 'seg', style: 'width:100%' }, [['trend', 'Trend'], ['share', 'Share'], ['recency', 'Recency'], ['tier', 'Tier'], ['brand', 'Brand']].map(([v, l]) => h('button', { style: 'flex:1', class: state.colorBy === v ? 'on' : '', onclick: () => { state.colorBy = v; refresh(); } }, l)));
+    const share = state.colorBy === 'share';
+    const legend = share
+      ? h('div', { class: 'legend' }, SHARE_BANDS.map((b) => h('span', null, h('span', { class: 'dot', style: `background:${BAND_VAR[b.id]}` }), b.label)), h('span', { class: 'faint' }, 'bigger pin = bigger market'))
+      : state.colorBy === 'trend'
       ? h('div', { class: 'legend' }, SEGMENTS.map((x) => h('span', { title: x.about }, h('span', { class: 'dot', style: `background:${SEG_COLORS[x.id]}` }), x.label)))
       : state.colorBy === 'recency'
       ? h('div', { class: 'legend' }, h('span', null, h('span', { class: 'dot active' }), 'Bought ≤60d'), h('span', null, h('span', { class: 'dot cooling' }), '60–180d'), h('span', null, h('span', { class: 'dot lapsed' }), '180d+'))
@@ -239,11 +248,12 @@ export function mapView(root, route) {
           h('div', { class: 'lbl' }, 'Distance rings', h('span', { class: 'r' }, state.ring ? h('a', { href: '#', onclick: (e) => { e.preventDefault(); state.ring = null; refresh(); home(); }, class: 'link' }, 'Clear focus') : 'tap a ring to focus')),
           h('div', { class: 'ring-rows' }, bands.map((b) => h('div', { class: 'ring-row' + (state.ring === b.r ? ' on' : ''), onclick: () => { state.ring = state.ring === b.r ? null : b.r; refresh(); home(); } },
             h('span', { class: 'rl' }, `${b.lo}–${b.r} mi`),
-            h('span', { class: 'rb' }, h('i', { style: `width:${(b.spend / maxSpend) * 100}%` })),
-            h('span', { class: 'rv' }, h('b', null, b.count), ` · ${moneyK(b.spend)}`, b.chg != null ? h('span', { class: 'delta ' + (b.chg >= 0 ? 'up' : 'down') }, pct(b.chg)) : null),
+            share ? h('span', { class: 'rb' }, h('i', { style: `width:${Math.min(100, b.pen * 100)}%` })) : h('span', { class: 'rb' }, h('i', { style: `width:${(b.spend / maxSpend) * 100}%` })),
+            share ? h('span', { class: 'rv' }, h('b', { style: `color:${BAND_VAR[shareBand(b.pen)]}` }, pctTxt(b.pen)), ` of ${moneyK(b.tam)} · ${moneyK(b.room)} room`)
+              : h('span', { class: 'rv' }, h('b', null, b.count), ` · ${moneyK(b.spend)}`, b.chg != null ? h('span', { class: 'delta ' + (b.chg >= 0 ? 'up' : 'down') }, pct(b.chg)) : null),
             h('div', { class: 'ring-mix' }, stackBar(SEGMENTS.map((x) => ({ key: x.id, label: x.label, value: b.segs[x.id], cls: 's-' + x.id })), { height: 5, legend: false }))))),
           beyond ? h('div', { class: 'faint', style: 'font-size:11.5px;margin-top:4px;padding-left:8px' }, `${beyond} beyond ${RINGS[RINGS.length - 1]} mi`) : null,
-          h('div', { class: 'faint', style: 'font-size:11px;margin-top:4px;padding-left:8px' }, 'Accounts · 12-mo spend · 6-mo trend vs a year ago · trend mix')),
+          h('div', { class: 'faint', style: 'font-size:11px;margin-top:4px;padding-left:8px' }, share ? 'Our share of each ring’s market · room left to win · trend mix' : 'Accounts · 12-mo spend · 6-mo trend vs a year ago · trend mix')),
         h('div', null, h('div', { class: 'lbl' }, 'Show a tag or list', state.listId ? h('span', { class: 'r' }, h('a', { href: `#/lists/${state.listId}`, class: 'link' }, 'Open list')) : state.tagId ? h('span', { class: 'r' }, h('a', { href: `#/tags/${state.tagId}`, class: 'link' }, 'Open tag')) : null), listSel),
         h('div', null, h('div', { class: 'lbl' }, 'Color pins by'), colorSeg, h('div', { style: 'margin-top:8px' }, legend)),
         h('label', { class: 'toggle' }, (() => { const c = h('input', { type: 'checkbox', checked: state.showLeads }); c.onchange = () => { state.showLeads = c.checked; refresh(); }; return c; })(), 'Show open leads ', h('span', { class: 'dot', style: 'background:var(--violet);border-radius:2px' })),

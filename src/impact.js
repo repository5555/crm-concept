@@ -6,6 +6,7 @@ import { db, get, metrics, contactsFor, fullName, orderTotal, me } from './data.
 import { todayISO, addDays, daysBetween, fmtDate, moneyK, parseDate } from './ui.js';
 import { bookOf, GOES_WITH } from './insights.js';
 import { openAlerts } from './tags.js';
+import { shareOf } from './tam.js';
 
 export const ROUND = 10;
 
@@ -24,6 +25,7 @@ export const PLAYS = {
   thanks:   { label: 'Say thanks',       icon: 'check',   tone: 'good', goal: 'Thank them and ask what the next job is, so we’re first in line for it.' },
   growing:  { label: 'Ride the growth',  icon: 'up',      tone: 'good', goal: 'Find out what’s driving it and make sure we’re stocked for their next jobs.' },
   close_by: { label: 'Stay close',       icon: 'phone',   tone: '',     goal: 'Stay top of mind with a top account, so they call us first when the next job comes up.' },
+  share:    { label: 'Grow share',       icon: 'pie',     tone: 'info', goal: 'Win a bigger slice of what they already spend — start with the thing they buy somewhere else.' },
   flag:     { label: 'Check in',         icon: 'bell',    tone: 'warn', goal: 'Something changed in how they buy. Find out what, while it’s fresh.' },
 };
 
@@ -112,6 +114,13 @@ function accountSignals(a, m, alerts) {
       m.categories[1] ? `You used to buy more ${top} and ${lc(m.categories[1].key)} from us — what’s changed: crew size, the kind of jobs, or another supplier?` : 'What’s changed this year — crew size, the kind of jobs, or another supplier?');
   if (m.segment === 'grower' && m.change != null)
     add(1.5, 'growing', m.change >= 1 ? `They’re buying ${Math.round((1 + m.change) * 10) / 10}× what they bought from us a year ago.` : `They’re buying ${Math.round(m.change * 100)}% more from us than a year ago.`, 'What’s driving the growth — new crews or bigger jobs? Anything we should stock for you?');
+  // most of their spend goes somewhere else
+  const sh = shareOf(a);
+  if (m.spend12 > 0 && sh.pen < 0.3 && sh.room >= 15000) {
+    const g = sh.gaps[0];
+    add(1.5 + Math.min(2, sh.room / 40000), 'share', `They spend about ${moneyK(sh.tam)} a year on tools and supplies — we get ${moneyK(sh.ours)} of it (${Math.round(sh.pen * 100)}%).${g ? ` We get almost none of their ${soft(g.cat)} business.` : ''}`,
+      g ? `What are you using for ${soft(g.cat)} these days — and who are you buying it from?` : 'What are you buying somewhere else that we could quote?', `${moneyK(sh.room)}/yr room`);
+  }
   // big recent order
   const big = a.orders.filter((o) => o.date >= addDays(today, -14)).map((o) => ({ o, t: orderTotal(o) })).filter((x) => x.t >= 2500).sort((x, y) => y.t - x.t)[0];
   if (big) {

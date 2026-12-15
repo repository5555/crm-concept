@@ -76,6 +76,7 @@ const P = {
   tag: '<path d="M3.5 12.2V4h8.2l8.8 8.8-8.2 8.2z"/><circle cx="8" cy="8.5" r="1.6"/>',
   mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/>',
   pulse: '<path d="M3 13h4l2.5-6 4 11 2.5-5H21"/>',
+  pie: '<path d="M11 3.5a8.5 8.5 0 1 0 9.5 9.5H11z"/><path d="M14 2.8a8 8 0 0 1 7.2 7.2H14z"/>',
   up: '<path d="M6 15l6-6 6 6"/>',
   down: '<path d="M6 9l6 6 6-6"/>',
   flat: '<path d="M5 12h14M15 8l4 4-4 4"/>',

@@ -55,6 +55,18 @@ Then open http://localhost:5180. (In Claude Code the `demo-crm` entry in
 - **Pulse** — performance of the whole book or a slice (rep, distance ring,
   industry): revenue by month, trend mix (growing / steady / shrinking / new /
   lapsed), biggest movers, category momentum and each distance ring.
+- **Market** — total addressable market (TAM) and share of wallet. Each
+  customer's yearly market is estimated from crew size × what that kind of
+  business typically spends per person on what we sell (split by category);
+  share = our last 12 months ÷ that. The page leads with the finding (*"We win
+  20% of what our customers spend on tools"*), one bar for the whole wallet
+  (ours / room with customers / open leads), a **Where the room is** scatter
+  (market size vs share — the *Grow share* corner is big and mostly someone
+  else's), share and room by distance ring, category, industry and rep, and
+  every customer ranked by room to grow. Each account profile has a **Share of
+  wallet** section with its category gaps; the map has a **Share** colour mode
+  (pin size = market); Impact 10 adds a *Grow share* reason. Benchmarks live
+  in `src/tam.js`.
 - **Map** — the store at the centre with distance rings; pins coloured by
   trend, recency, tier or brand; each ring shows count, spend, trend and mix.
 - **Accounts, Contacts, Leads, Opportunities** — searchable, sortable lists
@@ -64,7 +76,7 @@ Then open http://localhost:5180. (In Claude Code the `demo-crm` entry in
   within 10 miles"* or *"DeWalt customers who never bought Milwaukee"*
   (Ctrl K anywhere, `V` to speak, or the Lists page).
 - **Keyboard** — `I` Impact 10, `L` log, `V` voice, Ctrl K / `/` search & ask, `G` then
-  `T B Y P R M A C L O G S` to jump, `N` new record, `D` day/night, `?` for all.
+  `T B Y P R K M A C L O G S` to jump, `N` new record, `D` day/night, `?` for all.
 
 **Trend** compares an account's last 6 months with the same 6 months a year
 earlier (±35% = growing / shrinking). Voice input uses the browser's built-in

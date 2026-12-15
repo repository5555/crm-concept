@@ -14,6 +14,8 @@ import { tagsForAccount } from '../tags.js';
 import { editAccountTags } from './tags.js';
 import { miniBars } from '../charts.js';
 import { pct } from '../nlq/segment.js';
+import { shareOf, shareBand, pctTxt, WALLET } from '../tam.js';
+import { shareBar, shareRow, BAND_VAR } from './market.js';
 
 /** What the open drawer is about — the "L" shortcut logs against it. */
 export let drawerContext = null;
@@ -43,6 +45,25 @@ function performance(a, m) {
 }
 
 const field = (l, v, full) => h('div', { class: 'field' + (full ? ' full' : '') }, h('div', { class: 'l' }, l), h('div', { class: 'v' }, v ?? '—'));
+/** Share of wallet: their estimated yearly market, what we win, and where the gaps are. */
+function wallet(a) {
+  const s = shareOf(a);
+  const cell = (l, v, style) => h('div', null, h('div', { class: 'l' }, l), h('div', { class: 'v', style }, v));
+  const g = s.gaps.slice(0, 2);
+  const lc = (x) => x.toLowerCase();
+  const note = s.pen >= 0.6 ? `We already win most of what they spend. Protect it — and watch for a competitor’s quote.`
+    : g.length ? `Biggest gaps: they buy almost no ${g.map((x) => lc(x.cat)).join(' or ')} from us — about ${moneyK(g.reduce((t, x) => t + x.room, 0))} a year they spend somewhere else.`
+    : `Their spend with us is spread across what they need; the room is in buying more of each.`;
+  const max = s.cats[0] ? s.cats[0].tam : 1;
+  return h('div', { class: 'section' }, h('h3', null, 'Share of wallet', h('span', { class: 'r faint' }, 'estimated · per year')),
+    h('div', { class: 'wallet' },
+      h('div', { class: 'wl-top' }, cell('Market', moneyK(s.tam)), cell('Ours · 12 mo', moneyK(s.ours)), cell('Share', pctTxt(s.pen), `color:${BAND_VAR[shareBand(s.pen)]}`), cell('Room', moneyK(s.room))),
+      shareBar(s.tam, s.ours, s.tam, { height: 14 }),
+      h('div', { class: 'wl-gap' }, note),
+      h('div', { class: 'sh-rows wl-cats' }, s.cats.slice(0, 6).map((c) => shareRow({ label: c.cat, sub: `${moneyK(c.tam)} market · ${moneyK(c.ours)} ours`, tam: c.tam, ours: c.ours, max }))),
+      h('div', { class: 'wl-how' }, `How we estimate it: ${a.employees} people × about ${moneyK(WALLET[a.industry] || 1500)} each a year, typical for ${lc(a.industry)}, split by what that kind of shop buys.${s.raised ? ' They already buy more than that from us, so the estimate is raised to match.' : ''}`)));
+}
+
 const kpi = (l, v, small) => h('div', { class: 'kpi' }, h('div', { class: 'l' }, l), h('div', { class: 'v' }, v, small ? h('small', null, ' ' + small) : null));
 const link = (href, text) => h('a', { href, target: '_blank', rel: 'noopener', style: 'color:var(--info)' }, text);
 const stageColor = (s) => ({ Prospecting: '#8a93a6', Qualification: '#60a5fa', 'Quote Sent': '#a78bfa', Negotiation: '#fbbf24', 'Closed Won': '#34d399', 'Closed Lost': '#f87171' }[s]);
@@ -94,6 +115,7 @@ export function openAccount(id, startTab = 'overview') {
       if (tags.length) body.append(h('div', { class: 'section' }, h('h3', null, 'Why it’s tagged'), h('div', { class: 'why-list' }, tags.map((x) => h('div', { class: 'why-row' }, tagChip(x.tag, { sm: true }), h('span', null, (x.why || []).join(' · ')))))));
       body.append(nextUp({ accountId: a.id, contactId: (cons[0] || {}).id || '' }, 'No open to-dos. Log a touch and set a next step.'));
       body.append(performance(a, m));
+      body.append(wallet(a));
       const e = a.enrichment;
       if (e) body.append(h('div', { class: 'section' },
         h('div', { class: 'card ai-card' },
