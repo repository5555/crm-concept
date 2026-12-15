@@ -142,7 +142,7 @@ function mount(route) {
   if (route.view === 'impact') localStorage.setItem(MODE_KEY, 'impact');
   document.body.classList.toggle('impact', isImpact());
   if (isImpact()) {
-    view = impactView(root, { onDetailed: () => setMode('detailed'), themeButton: () => themeButton('ip-theme') });
+    view = impactView(root, { onDetailed: () => setMode('detailed'), themeButton: () => themeButton('ip-theme'), onRoute: () => { localStorage.setItem(MODE_KEY, 'detailed'); go('map', { route: 'impact' }); } });
     current = { route, view };
     document.title = `Impact 10 · ${STORE.short} CRM`;
     renderSidebar(route);

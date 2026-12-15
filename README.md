@@ -67,6 +67,14 @@ Then open http://localhost:5180. (In Claude Code the `demo-crm` entry in
   wallet** section with its category gaps; the map has a **Share** colour mode
   (pin size = market); Impact 10 adds a *Grow share* reason. Benchmarks live
   in `src/tam.js`.
+- **Route planning** — the map's **Route** tab plans the day: pick stops (tap
+  a pin → *Add to today's route*, or *Build it from my Impact 10*), and it puts
+  them in the shortest loop out of the store and back, with drive time per leg,
+  arrival times, miles and when you're back. It suggests customers worth a
+  stop on the way (with the extra minutes), flags a better order, and hands
+  off to Google Maps directions or copies the day as text. Impact 10 has a
+  *Map my stops* button. Drive times are estimates from distance (no map API);
+  the logic lives in `src/route.js`.
 - **Map** — the store at the centre with distance rings; pins coloured by
   trend, recency, tier or brand; each ring shows count, spend, trend and mix.
 - **Accounts, Contacts, Leads, Opportunities** — searchable, sortable lists

@@ -13,7 +13,7 @@ const first = (s = '') => s.split(' ')[0];
 const DOW = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 const dayName = (iso) => { const d = daysBetween(todayISO(), iso); return d === 1 ? 'tomorrow' : d < 7 ? DOW[new Date(iso + 'T12:00').getDay()] : fmtDate(iso, false); };
 
-export function impactView(root, { onDetailed, themeButton }) {
+export function impactView(root, { onDetailed, themeButton, onRoute }) {
   const page = h('div', { class: 'ip-page' });
   root.append(page);
   const outcome = new Set(); // keys asking "how did it go?"
@@ -51,6 +51,7 @@ export function impactView(root, { onDetailed, themeButton }) {
         items.length ? h('div', { class: 'ip-meter', role: 'img', 'aria-label': `${handled} of ${items.length} done` },
           items.map((i) => h('i', { class: st.status[i.key] ? 'on' + (i.key === flash ? ' pop' : '') : i.key === nextKey ? 'next' : '' }))) : null,
         items.length ? h('div', { class: 'ip-mlabel' }, h('b', null, handled), ` of ${items.length} done`, h('span', null, ' · '), h('b', null, st.made), ` move${st.made === 1 ? '' : 's'} made today`) : null,
+        onRoute && open.some((i) => i.accountId || i.leadId) ? h('button', { class: 'ip-route', onclick: onRoute, title: 'Put today’s moves in driving order on the map' }, ic('route'), h('span', null, h('b', null, 'Map my stops'), h('small', null, 'Shortest loop out of the store and back'))) : null,
         h('details', { class: 'ip-how' }, h('summary', null, ic('sparkle'), 'How are these picked?'),
           h('p', null, 'We look at every account, lead and to-do in your book and rank them by what’s at stake right now: promises running late, money slipping away, deals close to a yes, new leads, and customers trying something new. Biggest impact goes first. Finish these ten and the next ten are ready.'))),
 
