@@ -67,6 +67,15 @@ Then open http://localhost:5180. (In Claude Code the `demo-crm` entry in
   wallet** section with its category gaps; the map has a **Share** colour mode
   (pin size = market); Impact 10 adds a *Grow share* reason. Benchmarks live
   in `src/tam.js`.
+- **Simple / Nerd mode** — one switch in the top bar (on a phone: More). Simple
+  shows a rep four places in plain words: **Home** (your next move with what to
+  ask, today's list, customers who need you), **My customers** (who needs a
+  call, who's buying more or less, who's gone quiet), **Map & route**, and
+  **Marketing** in four steps (pick who → what they get → send it → who
+  bought). Opening a customer shows a one-screen card: what's going on, what
+  to do next, who to call. Nerd mode is everything else. Both read the same
+  data and run the same calculations (`src/mode.js`, `src/views/simple.js`,
+  `src/views/simple-marketing.js`), so a change shows up in both.
 - **Marketing campaigns** — every tag and list is an audience, and each gets a
   ready-made journey (welcome, win-back, restock nudge, new-from-brand,
   switch & save, VIP + Pro Day, season check-up, save the account…) laid out

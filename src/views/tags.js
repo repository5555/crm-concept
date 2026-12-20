@@ -1,14 +1,14 @@
 // Tags page: behaviour tags (live rules), hand-picked tags, and the tag builder.
-import { campaignLink } from './marketing.js?v=cc7bb090';
-import { h, ic, icon, openModal, toast, confirmDialog, avatar, moneyK, debounce, tagChip, segChip, TAG_COLORS, ago } from '../ui.js?v=cc7bb090';
-import { db, get, create, update, remove, metrics, SEGMENTS, brandsList, categoriesList, touch } from '../data.js?v=cc7bb090';
-import { REPS } from '../config.js?v=cc7bb090';
-import { tagRows, toggleMember } from '../tags.js?v=cc7bb090';
-import { normalizeSpec, describe, isEmptySpec, evaluate } from '../nlq/segment.js?v=cc7bb090';
-import { interpretSync } from '../nlq/index.js?v=cc7bb090';
-import { micButton } from '../voice.js?v=cc7bb090';
-import { dataTable } from './table.js?v=cc7bb090';
-import { go } from '../router.js?v=cc7bb090';
+import { campaignLink } from './marketing.js?v=fd59c25f';
+import { h, ic, icon, openModal, toast, confirmDialog, avatar, moneyK, debounce, tagChip, segChip, TAG_COLORS, ago } from '../ui.js?v=fd59c25f';
+import { db, get, create, update, remove, metrics, SEGMENTS, brandsList, categoriesList, touch } from '../data.js?v=fd59c25f';
+import { REPS } from '../config.js?v=fd59c25f';
+import { tagRows, toggleMember } from '../tags.js?v=fd59c25f';
+import { normalizeSpec, describe, isEmptySpec, evaluate } from '../nlq/segment.js?v=fd59c25f';
+import { interpretSync } from '../nlq/index.js?v=fd59c25f';
+import { micButton } from '../voice.js?v=fd59c25f';
+import { dataTable } from './table.js?v=fd59c25f';
+import { go } from '../router.js?v=fd59c25f';
 
 let openAccountFn = () => {};
 export function registerTagOpeners(fn) { openAccountFn = fn; }

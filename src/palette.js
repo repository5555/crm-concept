@@ -1,15 +1,15 @@
 // Command palette (Ctrl/⌘+K or "/"): search everything, jump anywhere, or
 // type a request in plain English to build a list.
-import { h, ic, icon, avatar, moneyK, pushOverlay, removeOverlay, closeDrawer } from './ui.js?v=cc7bb090';
-import { db, metrics, fullName, accountOf } from './data.js?v=cc7bb090';
-import { interpretSync } from './nlq/index.js?v=cc7bb090';
-import { evaluate } from './nlq/segment.js?v=cc7bb090';
-import { critChips, buildList } from './views/lists.js?v=cc7bb090';
-import { openAccount, openContact, openLead, openOpp } from './views/records.js?v=cc7bb090';
-import { openForm } from './views/forms.js?v=cc7bb090';
-import { go } from './router.js?v=cc7bb090';
-import { micButton } from './voice.js?v=cc7bb090';
-import { openLog } from './views/activity.js?v=cc7bb090';
+import { h, ic, icon, avatar, moneyK, pushOverlay, removeOverlay, closeDrawer } from './ui.js?v=fd59c25f';
+import { db, metrics, fullName, accountOf } from './data.js?v=fd59c25f';
+import { interpretSync } from './nlq/index.js?v=fd59c25f';
+import { evaluate } from './nlq/segment.js?v=fd59c25f';
+import { critChips, buildList } from './views/lists.js?v=fd59c25f';
+import { openAccount, openContact, openLead, openOpp } from './views/records.js?v=fd59c25f';
+import { openForm } from './views/forms.js?v=fd59c25f';
+import { go } from './router.js?v=fd59c25f';
+import { micButton } from './voice.js?v=fd59c25f';
+import { openLog } from './views/activity.js?v=fd59c25f';
 
 const NAV = [
   ['Today', 'today', 'inbox', 'G T'], ['Weekly briefing', 'briefing', 'news', 'G B'], ['Rep scorecard', 'scorecard', 'gauge', 'G R'], ['Activity log', 'activity', 'activity', 'G Y'], ['Pulse', 'pulse', 'pulse', 'G P'], ['Tags', 'tags', 'tag', 'G G'],

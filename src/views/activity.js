@@ -3,17 +3,17 @@
 import {
   h, ic, icon, openModal, toast, avatar, fmtDate, fmtWhen, fmtTime, dueLabel, todayISO, addDays, daysBetween, parseDate, toISO,
   tagChip, moneyK, money2, debounce, closeDrawer,
-} from '../ui.js?v=cc7bb090';
+} from '../ui.js?v=fd59c25f';
 import {
   db, get, create, update, remove, fullName, accountOf, contactsFor, mine, me, setMe, nowStamp, typeMeta, ACTIVITY_TYPES, TASK_TYPES,
   orderTotal, metrics,
-} from '../data.js?v=cc7bb090';
-import { REPS } from '../config.js?v=cc7bb090';
-import { micButton } from '../voice.js?v=cc7bb090';
-import { openAlerts, resolveAlert, reopenAlert } from '../tags.js?v=cc7bb090';
-import { go } from '../router.js?v=cc7bb090';
-import { briefingSeen, markBriefingSeen, priorities, weekStart } from '../insights.js?v=cc7bb090';
-import { impactPeek } from '../impact.js?v=cc7bb090';
+} from '../data.js?v=fd59c25f';
+import { REPS } from '../config.js?v=fd59c25f';
+import { micButton } from '../voice.js?v=fd59c25f';
+import { openAlerts, resolveAlert, reopenAlert } from '../tags.js?v=fd59c25f';
+import { go } from '../router.js?v=fd59c25f';
+import { briefingSeen, markBriefingSeen, priorities, weekStart } from '../insights.js?v=fd59c25f';
+import { impactPeek } from '../impact.js?v=fd59c25f';
 
 let openers = {};
 /** records.js registers its drawer openers here (avoids an import cycle). */

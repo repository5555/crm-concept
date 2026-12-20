@@ -1,14 +1,14 @@
 // Marketing: every tag and list is an audience with a ready-made campaign.
 // Home = the customer journey board (+ campaigns running and done);
 // a campaign page = journey, message previews, launch, and what happened.
-import { h, ic, icon, moneyK, money, fmtDate, toast, confirmDialog, tagChip, avatar } from '../ui.js?v=cc7bb090';
-import { db, get, contactsFor, productBySku } from '../data.js?v=cc7bb090';
-import { go } from '../router.js?v=cc7bb090';
+import { h, ic, icon, moneyK, money, fmtDate, toast, confirmDialog, tagChip, avatar } from '../ui.js?v=fd59c25f';
+import { db, get, contactsFor, productBySku } from '../data.js?v=fd59c25f';
+import { go } from '../router.js?v=fd59c25f';
 import {
   CHANNELS, STAGES, PLAYBOOKS, audiences, audience, audKey, campaigns, campaign, statusOf, dayOf, windowOf, stepsOf,
   draftFor, launch, fastForward, results, ctxFor, fill, titleOf, OUTCOME_LABEL, tagNonBuyers, resetMarketing, goalPast, goalDo,
-} from '../campaigns.js?v=cc7bb090';
-import { startTour } from './tour.js?v=cc7bb090';
+} from '../campaigns.js?v=fd59c25f';
+import { startTour } from './tour.js?v=fd59c25f';
 
 let openAccountFn = () => {};
 export function registerMarketingOpeners(fn) { openAccountFn = fn; }
@@ -174,28 +174,8 @@ function campaignPage(page, param, render) {
   function drawPreview() {
     const s = steps.find((x) => x.i === sel) || steps[0];
     const a = sample;
-    const ctx = ctxFor(c, a);
-    const ct = a ? contactsFor(a.id)[0] : null;
-    const to = ct ? `${ct.firstName} ${ct.lastName} <${ct.email}>` : 'customer';
     const n = accs.length;
-    let mock;
-    if (s.ch === 'email' || s.ch === 'event') {
-      mock = h('div', { class: 'mock m-email' },
-        h('div', { class: 'me-h' }, h('div', null, h('span', null, 'From'), `${ctx.repFirst} at Ironside Tool & Supply`), h('div', null, h('span', null, 'To'), to), h('div', { class: 'me-s' }, fill(s.subject || s.title, ctx))),
-        h('div', { class: 'me-b' },
-          h('div', { class: 'me-brand' }, h('span', { html: '<svg width="18" height="18" viewBox="0 0 32 32"><path d="M4 4h24v6H19v12h9v6H4v-6h9V10H4z" fill="currentColor"/></svg>' }), 'IRONSIDE'),
-          h('p', null, `Hi ${ctx.first},`), h('p', null, fill(s.body, ctx)),
-          h('span', { class: 'me-cta' }, s.ch === 'event' ? 'Save my spot' : /reorder/i.test(s.title) ? 'Reorder now' : 'See the offer'),
-          h('p', { class: 'me-sig' }, `— ${a ? a.owner : 'Your rep'}, ${'Ironside Tool & Supply'}`)));
-    } else if (s.ch === 'text') {
-      mock = h('div', { class: 'mock m-phone' }, h('div', { class: 'ph-top' }, h('b', null, 'Ironside Tool'), h('span', null, 'Text message')), h('div', { class: 'ph-bub' }, fill(s.body, ctx)), h('div', { class: 'ph-meta' }, 'Reply STOP to opt out'));
-    } else if (s.ch === 'mail') {
-      mock = h('div', { class: 'mock m-card' }, h('div', { class: 'pc-l' }, h('div', { class: 'pc-big' }, '$50'), h('div', null, 'off a $500 order'), h('small', null, 'Bring this card in · 30 days')), h('div', { class: 'pc-r' }, h('span', { class: 'pc-stamp' }), h('div', null, ct ? `${ct.firstName} ${ct.lastName}` : 'Owner'), h('div', null, a ? a.name : 'Company'), h('div', null, a ? a.street : 'Street'), h('div', null, a ? `${a.city}, ${a.state} ${a.zip}` : 'City')));
-    } else {
-      mock = h('div', { class: 'mock m-task' }, h('div', { class: 'tk-h' }, chIcon(s.ch), h('b', null, `${s.ch === 'call' ? 'Call' : 'Visit'} task · due day ${s.day}`)),
-        h('div', { class: 'tk-t' }, fill(s.title, ctx)), h('div', { class: 'tk-who' }, a ? avatar(a.owner) : null, h('span', null, `${a ? a.owner : 'Rep'} · ${a ? a.name : ''}${ct ? ` · ${ct.firstName} ${ct.lastName}` : ''}`)),
-        h('div', { class: 'tk-script' }, h('span', null, 'What to say'), fill(s.body, ctx)));
-    }
+    const mock = messageMock(c, s, a);
     const pick = h('select', { class: 'input' }, accs.slice(0, 60).map((x) => h('option', { value: x.id, selected: sample && x.id === sample.id ? true : null }, x.name)));
     pick.onchange = () => { sample = get('accounts', pick.value); drawPreview(); };
     const what = CHANNELS[s.ch].task
@@ -227,6 +207,32 @@ function campaignPage(page, param, render) {
 
   // ---- audience ----
   page.append(audiencePanel(c, accs, r));
+}
+
+/** One step as the customer sees it: an email, a text, a postcard or a rep task. */
+export function messageMock(c, s, a) {
+  const ctx = ctxFor(c, a);
+  const ct = a ? contactsFor(a.id)[0] : null;
+  const to = ct ? `${ct.firstName} ${ct.lastName} <${ct.email}>` : 'customer';
+  let mock;
+  if (s.ch === 'email' || s.ch === 'event') {
+    mock = h('div', { class: 'mock m-email' },
+      h('div', { class: 'me-h' }, h('div', null, h('span', null, 'From'), `${ctx.repFirst} at Ironside Tool & Supply`), h('div', null, h('span', null, 'To'), to), h('div', { class: 'me-s' }, fill(s.subject || s.title, ctx))),
+      h('div', { class: 'me-b' },
+        h('div', { class: 'me-brand' }, h('span', { html: '<svg width="18" height="18" viewBox="0 0 32 32"><path d="M4 4h24v6H19v12h9v6H4v-6h9V10H4z" fill="currentColor"/></svg>' }), 'IRONSIDE'),
+        h('p', null, `Hi ${ctx.first},`), h('p', null, fill(s.body, ctx)),
+        h('span', { class: 'me-cta' }, s.ch === 'event' ? 'Save my spot' : /reorder/i.test(s.title) ? 'Reorder now' : 'See the offer'),
+        h('p', { class: 'me-sig' }, `— ${a ? a.owner : 'Your rep'}, ${'Ironside Tool & Supply'}`)));
+  } else if (s.ch === 'text') {
+    mock = h('div', { class: 'mock m-phone' }, h('div', { class: 'ph-top' }, h('b', null, 'Ironside Tool'), h('span', null, 'Text message')), h('div', { class: 'ph-bub' }, fill(s.body, ctx)), h('div', { class: 'ph-meta' }, 'Reply STOP to opt out'));
+  } else if (s.ch === 'mail') {
+    mock = h('div', { class: 'mock m-card' }, h('div', { class: 'pc-l' }, h('div', { class: 'pc-big' }, '$50'), h('div', null, 'off a $500 order'), h('small', null, 'Bring this card in · 30 days')), h('div', { class: 'pc-r' }, h('span', { class: 'pc-stamp' }), h('div', null, ct ? `${ct.firstName} ${ct.lastName}` : 'Owner'), h('div', null, a ? a.name : 'Company'), h('div', null, a ? a.street : 'Street'), h('div', null, a ? `${a.city}, ${a.state} ${a.zip}` : 'City')));
+  } else {
+    mock = h('div', { class: 'mock m-task' }, h('div', { class: 'tk-h' }, chIcon(s.ch), h('b', null, `${s.ch === 'call' ? 'Call' : 'Visit'} task · due day ${s.day}`)),
+      h('div', { class: 'tk-t' }, fill(s.title, ctx)), h('div', { class: 'tk-who' }, a ? avatar(a.owner) : null, h('span', null, `${a ? a.owner : 'Rep'} · ${a ? a.name : ''}${ct ? ` · ${ct.firstName} ${ct.lastName}` : ''}`)),
+      h('div', { class: 'tk-script' }, h('span', null, 'What to say'), fill(s.body, ctx)));
+  }
+  return mock;
 }
 
 function journeyRow(c, a) {

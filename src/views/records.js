@@ -2,25 +2,27 @@
 import {
   h, ic, openDrawer, closeDrawer, openModal, confirmDialog, toast, avatar, money, money2, moneyK, num, fmtDate, ago, miles,
   brandChip, brandColor, statusChip, todayISO, addDays, tagChip, segChip, icon,
-} from '../ui.js?v=cc7bb090';
+} from '../ui.js?v=fd59c25f';
 import {
   db, get, update, remove, create, metrics, contactsFor, oppsFor, accountOf, fullName, sortedOrders, orderTotal, productBySku,
   STAGES, STAGE_PROB, milesFromStore, activitiesFor, openTasksFor, monthLabels, ACTIVITY_TYPES, segmentMeta,
-} from '../data.js?v=cc7bb090';
-import { openForm } from './forms.js?v=cc7bb090';
-import { go } from '../router.js?v=cc7bb090';
-import { openLog, taskRow, timeline } from './activity.js?v=cc7bb090';
-import { tagsForAccount } from '../tags.js?v=cc7bb090';
-import { editAccountTags } from './tags.js?v=cc7bb090';
-import { miniBars } from '../charts.js?v=cc7bb090';
-import { pct } from '../nlq/segment.js?v=cc7bb090';
-import { shareOf, shareBand, pctTxt, WALLET } from '../tam.js?v=cc7bb090';
-import { shareBar, shareRow, BAND_VAR } from './market.js?v=cc7bb090';
-import { accountJourneys } from './marketing.js?v=cc7bb090';
-import { journeysFor } from '../campaigns.js?v=cc7bb090';
+} from '../data.js?v=fd59c25f';
+import { openForm } from './forms.js?v=fd59c25f';
+import { go } from '../router.js?v=fd59c25f';
+import { openLog, taskRow, timeline } from './activity.js?v=fd59c25f';
+import { tagsForAccount } from '../tags.js?v=fd59c25f';
+import { editAccountTags } from './tags.js?v=fd59c25f';
+import { miniBars } from '../charts.js?v=fd59c25f';
+import { pct } from '../nlq/segment.js?v=fd59c25f';
+import { shareOf, shareBand, pctTxt, WALLET } from '../tam.js?v=fd59c25f';
+import { shareBar, shareRow, BAND_VAR } from './market.js?v=fd59c25f';
+import { accountJourneys } from './marketing.js?v=fd59c25f';
+import { journeysFor } from '../campaigns.js?v=fd59c25f';
+import { isSimple, simpleOpeners } from '../mode.js?v=fd59c25f';
 
 /** What the open drawer is about — the "L" shortcut logs against it. */
 export let drawerContext = null;
+export const setDrawerContext = (x) => { drawerContext = x; };
 function quickLog(ctx) {
   return h('div', { class: 'quick-log' }, h('span', { class: 'ql-l' }, 'Log'),
     ACTIVITY_TYPES.map((t) => h('button', { class: 'ql t-' + t.id, title: `Log a ${t.label.toLowerCase()}`, onclick: () => openLog({ ...ctx, type: t.id }) }, h('span', { style: 'display:contents', html: icon(t.icon) }), t.label)));
@@ -79,7 +81,8 @@ export function openRecord(kind, id) {
 }
 
 // ===================== ACCOUNT =====================
-export function openAccount(id, startTab = 'overview') {
+export function openAccount(id, startTab = 'overview', full = false) {
+  if (!full && isSimple() && simpleOpeners.account) return simpleOpeners.account(id);
   let tab = startTab;
   let showAll = false;
   openDrawer((rerender) => {

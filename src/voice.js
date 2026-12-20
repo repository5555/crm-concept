@@ -1,6 +1,6 @@
 // Voice input using the browser's built-in speech recognition (Chrome, Edge,
 // Safari). Speech is turned into text in the input box; nothing else changes.
-import { h, ic, toast } from './ui.js?v=cc7bb090';
+import { h, ic, toast } from './ui.js?v=fd59c25f';
 
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 export const voiceSupported = !!SR && window.isSecureContext !== false;

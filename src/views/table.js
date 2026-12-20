@@ -1,5 +1,5 @@
 // Generic, keyboard-friendly sortable table.
-import { h } from '../ui.js?v=cc7bb090';
+import { h } from '../ui.js?v=fd59c25f';
 
 /**
  * cols: [{ key, label, render(row) -> node|string, sort(row) -> value, cls, hideSm, right }]

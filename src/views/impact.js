@@ -2,12 +2,12 @@
 // Ten ranked moves at a time. Each card says what to do, why it's on the
 // list, what we're trying to accomplish, and what to say. Finish the ten and
 // the next ten are lined up. Ranking lives in ../impact.js.
-import { h, ic, icon, toast, todayISO, addDays, daysBetween, fmtDate, fmtWhen, moneyK } from '../ui.js?v=cc7bb090';
-import { db, get, create, update, remove, me, setMe, metrics, nowStamp, sortedOrders } from '../data.js?v=cc7bb090';
-import { REPS } from '../config.js?v=cc7bb090';
-import { resolveAlert, reopenAlert } from '../tags.js?v=cc7bb090';
-import { PLAYS, loadRound as load, saveRound as save, pool, nextRound, syncRound as sync, setLater } from '../impact.js?v=cc7bb090';
-import { openLog } from './activity.js?v=cc7bb090';
+import { h, ic, icon, toast, todayISO, addDays, daysBetween, fmtDate, fmtWhen, moneyK } from '../ui.js?v=fd59c25f';
+import { db, get, create, update, remove, me, setMe, metrics, nowStamp, sortedOrders } from '../data.js?v=fd59c25f';
+import { REPS } from '../config.js?v=fd59c25f';
+import { resolveAlert, reopenAlert } from '../tags.js?v=fd59c25f';
+import { PLAYS, loadRound as load, saveRound as save, pool, nextRound, syncRound as sync, setLater } from '../impact.js?v=fd59c25f';
+import { openLog } from './activity.js?v=fd59c25f';
 
 const first = (s = '') => s.split(' ')[0];
 const DOW = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];

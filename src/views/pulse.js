@@ -1,11 +1,11 @@
 // Pulse: performance of the whole book (or a slice of it).
-import { h, ic, avatar, moneyK, money, debounce, segChip, todayISO, addDays, parseDate } from '../ui.js?v=cc7bb090';
-import { db, metrics, SEGMENTS, monthLabels, productBySku, INDUSTRIES } from '../data.js?v=cc7bb090';
-import { REPS, RINGS } from '../config.js?v=cc7bb090';
-import { barChart, sparkline, stackBar, divergingBars } from '../charts.js?v=cc7bb090';
-import { dataTable } from './table.js?v=cc7bb090';
-import { pct } from '../nlq/segment.js?v=cc7bb090';
-import { go } from '../router.js?v=cc7bb090';
+import { h, ic, avatar, moneyK, money, debounce, segChip, todayISO, addDays, parseDate } from '../ui.js?v=fd59c25f';
+import { db, metrics, SEGMENTS, monthLabels, productBySku, INDUSTRIES } from '../data.js?v=fd59c25f';
+import { REPS, RINGS } from '../config.js?v=fd59c25f';
+import { barChart, sparkline, stackBar, divergingBars } from '../charts.js?v=fd59c25f';
+import { dataTable } from './table.js?v=fd59c25f';
+import { pct } from '../nlq/segment.js?v=fd59c25f';
+import { go } from '../router.js?v=fd59c25f';
 
 let openAccountFn = () => {};
 export function registerPulseOpeners(fn) { openAccountFn = fn; }

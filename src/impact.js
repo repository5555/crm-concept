@@ -2,11 +2,11 @@
 // stake, each with a plain-English "why it's on your list" and "the goal".
 // Rule-based for the demo — an AI could write these later (see
 // docs/claude-integration.md). The view lives in views/impact.js.
-import { db, get, metrics, contactsFor, fullName, orderTotal, me } from './data.js?v=cc7bb090';
-import { todayISO, addDays, daysBetween, fmtDate, moneyK, parseDate } from './ui.js?v=cc7bb090';
-import { bookOf, GOES_WITH } from './insights.js?v=cc7bb090';
-import { openAlerts } from './tags.js?v=cc7bb090';
-import { shareOf } from './tam.js?v=cc7bb090';
+import { db, get, metrics, contactsFor, fullName, orderTotal, me } from './data.js?v=fd59c25f';
+import { todayISO, addDays, daysBetween, fmtDate, moneyK, parseDate } from './ui.js?v=fd59c25f';
+import { bookOf, GOES_WITH } from './insights.js?v=fd59c25f';
+import { openAlerts } from './tags.js?v=fd59c25f';
+import { shareOf } from './tam.js?v=fd59c25f';
 
 export const ROUND = 10;
 

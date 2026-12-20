@@ -28,8 +28,8 @@
 //   sortBy: 'spend'|'distance'|'recent'|'name', limit: number
 // }
 
-import { db, productBySku, metrics, segmentMeta } from '../data.js?v=cc7bb090';
-import { fmtDate, money, moneyK, todayISO, addDays, daysBetween, ago } from '../ui.js?v=cc7bb090';
+import { db, productBySku, metrics, segmentMeta } from '../data.js?v=fd59c25f';
+import { fmtDate, money, moneyK, todayISO, addDays, daysBetween, ago } from '../ui.js?v=fd59c25f';
 
 const ARR = ['brands', 'categories', 'productTerms', 'excludeBrands', 'excludeCategories', 'excludeProductTerms', 'industries', 'cities', 'tiers', 'owners', 'statuses', 'segments'];
 const NUMS = ['minQty', 'maxMiles', 'minMiles', 'minSpend', 'maxSpend', 'inactiveDays', 'maxInactiveDays', 'limit', 'withinDays', 'firstWithinDays', 'dropPct', 'upPct', 'dropWindow', 'minUsual', 'noTouchDays', 'bigOrder'];

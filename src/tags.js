@@ -1,8 +1,8 @@
 // Tags: live behaviour rules (a segment spec) or hand-picked accounts.
 // Tags marked `alert` feed each rep's queue until handled or dismissed.
-import { db, dataVersion, get, metrics, touch, me } from './data.js?v=cc7bb090';
-import { evaluate } from './nlq/segment.js?v=cc7bb090';
-import { todayISO } from './ui.js?v=cc7bb090';
+import { db, dataVersion, get, metrics, touch, me } from './data.js?v=fd59c25f';
+import { evaluate } from './nlq/segment.js?v=fd59c25f';
+import { todayISO } from './ui.js?v=fd59c25f';
 
 let cache = { v: -1, rows: new Map(), byAcc: null };
 function fresh() { if (cache.v !== dataVersion()) cache = { v: dataVersion(), rows: new Map(), byAcc: null }; }

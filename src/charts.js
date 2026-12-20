@@ -1,6 +1,6 @@
 // Small, dependency-free charts: monthly bars, sparklines, a stacked share
 // bar and diverging "movers" bars. One shared hover tooltip.
-import { h, moneyK } from './ui.js?v=cc7bb090';
+import { h, moneyK } from './ui.js?v=fd59c25f';
 
 const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 export const monthName = (iso, withYear = false) => { const [y, m] = iso.split('-').map(Number); return MON[m - 1] + (withYear ? ` ’${String(y).slice(2)}` : ''); };
