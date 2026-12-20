@@ -1,7 +1,7 @@
 # Marketing campaigns — demo script
 
-Three short demos for a marketing audience. Start at **Campaigns** in the
-sidebar (or press `G` then `E`). Before each run, click **Reset demo** on the
+Three short demos for a marketing audience. Start at **Marketing** in the
+sidebar: fourth from the top, with the megaphone icon (or press `G` then `E`). Before each run, click **Reset demo** on the
 Marketing page so the numbers come out the same every time.
 
 > Everything here is demo data. Opens and clicks are simulated, and so are the
@@ -36,7 +36,7 @@ Click **Take the demo tour**. It moves the app for you, one step at a time.
 
 1. In the search bar, type a list request, for example
    *"contractors within 10 miles who bought generators"*, and save it as a list.
-2. Open **Campaigns**. The new list is already on the journey board with a
+2. Open **Marketing**. The new list is already on the journey board with a
    matching campaign (here, *Season check-up: generators*).
 3. Open it, switch a step off, preview the text message, and launch.
 4. On the list's own page, the **Campaign** button shows it's running.

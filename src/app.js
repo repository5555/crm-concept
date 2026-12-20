@@ -36,6 +36,7 @@ const NAV = [
   { id: 'today', label: 'Today', icon: 'inbox', key: 't', title: 'My queue', count: () => db.tasks.filter((t) => !t.done && mine(t.owner) && t.due <= todayISO()).length + openAlerts(me()).length, hot: true },
   { id: 'briefing', label: 'Briefing', icon: 'news', key: 'b', title: 'Weekly briefing' },
   { id: 'activity', label: 'Activity', icon: 'activity', key: 'y', title: 'Activity log' },
+  { id: 'marketing', label: 'Marketing', icon: 'megaphone', key: 'e', title: 'Marketing · campaigns', hot: true, count: () => campaigns().filter((c) => statusOf(c) === 'running').length },
   { id: 'map', label: 'Map', icon: 'map', key: 'm', title: 'Territory map', group: 'Territory' },
   { id: 'pulse', label: 'Pulse', icon: 'pulse', key: 'p', title: 'Pulse' },
   { id: 'market', label: 'Market', icon: 'pie', key: 'k', title: 'Market & share' },
@@ -46,7 +47,6 @@ const NAV = [
   { id: 'opportunities', label: 'Opportunities', short: 'Deals', icon: 'target', key: 'o', count: () => db.opportunities.filter((o) => !o.stage.startsWith('Closed')).length },
   { id: 'tags', label: 'Tags', icon: 'tag', key: 'g', count: () => db.tags.length, group: 'Segments' },
   { id: 'lists', label: 'Lists', icon: 'list', key: 's', count: () => db.lists.length },
-  { id: 'marketing', label: 'Campaigns', icon: 'megaphone', key: 'e', title: 'Marketing', group: 'Marketing', hot: true, count: () => campaigns().filter((c) => statusOf(c) === 'running').length },
 ];
 const TABS = ['today', 'map', 'accounts', 'pulse'];
 let moreOpen = false;
