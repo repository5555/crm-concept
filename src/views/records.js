@@ -16,6 +16,8 @@ import { miniBars } from '../charts.js';
 import { pct } from '../nlq/segment.js';
 import { shareOf, shareBand, pctTxt, WALLET } from '../tam.js';
 import { shareBar, shareRow, BAND_VAR } from './market.js';
+import { accountJourneys } from './marketing.js';
+import { journeysFor } from '../campaigns.js';
 
 /** What the open drawer is about — the "L" shortcut logs against it. */
 export let drawerContext = null;
@@ -116,6 +118,8 @@ export function openAccount(id, startTab = 'overview') {
       body.append(nextUp({ accountId: a.id, contactId: (cons[0] || {}).id || '' }, 'No open to-dos. Log a touch and set a next step.'));
       body.append(performance(a, m));
       body.append(wallet(a));
+      const aj = accountJourneys(journeysFor(a.id));
+      if (aj) body.append(aj);
       const e = a.enrichment;
       if (e) body.append(h('div', { class: 'section' },
         h('div', { class: 'card ai-card' },

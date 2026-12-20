@@ -1,4 +1,5 @@
 // Tags page: behaviour tags (live rules), hand-picked tags, and the tag builder.
+import { campaignLink } from './marketing.js';
 import { h, ic, icon, openModal, toast, confirmDialog, avatar, moneyK, debounce, tagChip, segChip, TAG_COLORS, ago } from '../ui.js';
 import { db, get, create, update, remove, metrics, SEGMENTS, brandsList, categoriesList, touch } from '../data.js';
 import { REPS } from '../config.js';
@@ -47,6 +48,7 @@ export function tagsView(root, param) {
             h('div', { class: 'td-title' }, tagChip(sel), h('span', { class: 'td-count' }, rows.length, h('small', null, ' accounts'))),
             h('div', { class: 'muted', style: 'margin-top:6px' }, sel.about || '')),
           h('div', { class: 'spacer' }),
+          campaignLink('tag', sel.id),
           !sel.manual ? h('button', { class: 'btn', onclick: () => go('map', { tag: sel.id }) }, ic('map'), 'Map') : null,
           h('button', { class: 'btn', onclick: () => openTagEditor(sel) }, ic('edit'), 'Edit'),
           h('button', { class: 'btn ghost icon', title: 'Delete tag', onclick: async () => { if (await confirmDialog('Delete tag?', `“${sel.name}” will be removed. Accounts aren’t affected.`)) { remove('tags', sel.id); go('tags'); toast('Tag deleted', 'trash'); } } }, ic('trash'))),

@@ -58,6 +58,7 @@ function shiftDatesToToday() {
   for (const x of db.activities) x.at = sh(x.at);
   for (const t of db.tasks) { t.due = sh(t.due); t.doneAt = sh(t.doneAt); t.createdAt = sh(t.createdAt); }
   for (const v of Object.values(db.alertState)) v.at = sh(v.at);
+  for (const c of db.campaigns || []) { c.launchedAt = sh(c.launchedAt); c.createdAt = sh(c.createdAt); }
   db.asOf = today;
 }
 

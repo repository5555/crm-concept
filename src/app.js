@@ -17,6 +17,9 @@ import { scorecardView, registerScorecardOpeners } from './views/scorecard.js';
 import { briefingView, registerBriefingOpeners } from './views/briefing.js';
 import { marketView, registerMarketOpeners } from './views/market.js';
 import { impactView } from './views/impact.js';
+import { marketingView, registerMarketingOpeners } from './views/marketing.js';
+import { resumeTour } from './views/tour.js';
+import { ensureCampaigns, campaigns, statusOf } from './campaigns.js';
 import { impactPeek } from './impact.js';
 import { openAlerts } from './tags.js';
 import { closeDrawer } from './ui.js';
@@ -27,6 +30,7 @@ registerPulseOpeners(openAccount);
 registerScorecardOpeners(openAccount);
 registerBriefingOpeners(openAccount);
 registerMarketOpeners(openAccount);
+registerMarketingOpeners(openAccount);
 
 const NAV = [
   { id: 'today', label: 'Today', icon: 'inbox', key: 't', title: 'My queue', count: () => db.tasks.filter((t) => !t.done && mine(t.owner) && t.due <= todayISO()).length + openAlerts(me()).length, hot: true },
@@ -42,6 +46,7 @@ const NAV = [
   { id: 'opportunities', label: 'Opportunities', short: 'Deals', icon: 'target', key: 'o', count: () => db.opportunities.filter((o) => !o.stage.startsWith('Closed')).length },
   { id: 'tags', label: 'Tags', icon: 'tag', key: 'g', count: () => db.tags.length, group: 'Segments' },
   { id: 'lists', label: 'Lists', icon: 'list', key: 's', count: () => db.lists.length },
+  { id: 'marketing', label: 'Campaigns', icon: 'megaphone', key: 'e', title: 'Marketing', group: 'Marketing', hot: true, count: () => campaigns().filter((c) => statusOf(c) === 'running').length },
 ];
 const TABS = ['today', 'map', 'accounts', 'pulse'];
 let moreOpen = false;
@@ -157,6 +162,7 @@ function mount(route) {
     case 'map': view = mapView(root, route); break;
     case 'pulse': view = pulseView(root, route); break;
     case 'market': view = marketView(root); break;
+    case 'marketing': view = marketingView(root, route.param); break;
     case 'tags': view = tagsView(root, route.param); break;
     case 'activity': view = activityView(root); break;
     case 'scorecard': view = scorecardView(root); break;
@@ -166,6 +172,7 @@ function mount(route) {
   current = { route, view };
   renderSidebar(route);
   renderTopbar(route);
+  resumeTour();
   document.title = `${(NAV.find((n) => n.id === route.view) || {}).label || 'CRM'} · ${STORE.short} CRM`;
 }
 
@@ -187,7 +194,7 @@ function showShortcuts() {
   const row = (k, d) => h('div', { style: 'display:flex;justify-content:space-between;gap:20px;padding:7px 0;border-bottom:1px solid var(--line)' }, h('span', { class: 'muted' }, d), h('span', null, k.split(' ').map((x) => h('kbd', { style: 'margin-left:4px' }, x))));
   openModal('Keyboard shortcuts', h('div', null,
     row('I', 'Impact 10 — what to do right now, and why'), row('L', 'Log an activity (for the open account/contact)'), row('V', 'Ask by voice'),
-    row('Ctrl K', 'Search, jump, or ask for a list'), row('/', 'Search / ask'), row('G T', 'Go to Today'), row('G B', 'Go to weekly briefing'), row('G Y', 'Go to activity log'), row('G R', 'Go to rep scorecard'), row('G P', 'Go to Pulse'), row('G K', 'Go to Market (TAM & share)'), row('G G', 'Go to tags'), row('G M', 'Go to map'), row('G A', 'Go to accounts'), row('G C', 'Go to contacts'),
+    row('Ctrl K', 'Search, jump, or ask for a list'), row('/', 'Search / ask'), row('G T', 'Go to Today'), row('G B', 'Go to weekly briefing'), row('G Y', 'Go to activity log'), row('G R', 'Go to rep scorecard'), row('G P', 'Go to Pulse'), row('G K', 'Go to Market (TAM & share)'), row('G E', 'Go to Marketing campaigns'), row('G G', 'Go to tags'), row('G M', 'Go to map'), row('G A', 'Go to accounts'), row('G C', 'Go to contacts'),
     row('G L', 'Go to leads'), row('G O', 'Go to opportunities'), row('G S', 'Go to lists'), row('N', 'New record (on list pages)'),
     row('↑ ↓ / J K', 'Move through a table'), row('Enter', 'Open selected row'), row('+ − 0', 'Zoom map / back to store'), row('D', 'Day / night shift (light / dark)'), row('Esc', 'Close panel')));
 }
@@ -225,6 +232,7 @@ async function boot() {
   await loadData();
   // lists saved with only a query get interpreted once
   for (const l of db.lists) if (!l.spec) l.spec = interpretSync(l.query).spec;
+  ensureCampaigns();
   for (const a of db.accounts) metrics(a);
   onRoute((r) => mount(r));
   onChange(() => {

@@ -67,6 +67,17 @@ Then open http://localhost:5180. (In Claude Code the `demo-crm` entry in
   wallet** section with its category gaps; the map has a **Share** colour mode
   (pin size = market); Impact 10 adds a *Grow share* reason. Benchmarks live
   in `src/tam.js`.
+- **Marketing campaigns** — every tag and list is an audience, and each gets a
+  ready-made journey (welcome, win-back, restock nudge, new-from-brand,
+  switch & save, VIP + Pro Day, season check-up, save the account…) laid out
+  on a customer-journey board. A campaign page shows the steps (email, text,
+  postcard, event invite, rep call or visit), a preview written to each
+  customer, and a one-click launch that puts rep steps on their Today list and
+  Impact 10. Results: who bought, what, which touch came before, and the extra
+  sales against what they'd have bought anyway. Non-buyers become a tag (and the
+  next campaign) in one click; each customer's profile shows their campaigns.
+  A built-in **demo tour** walks the whole loop — see `docs/marketing-demo.md`.
+  Opens, clicks and campaign-driven purchases are simulated for the demo.
 - **Route planning** — the map's **Route** tab plans the day: pick stops (tap
   a pin → *Add to today's route*, or *Build it from my Impact 10*), and it puts
   them in the shortest loop out of the store and back, with drive time per leg,
@@ -84,7 +95,7 @@ Then open http://localhost:5180. (In Claude Code the `demo-crm` entry in
   within 10 miles"* or *"DeWalt customers who never bought Milwaukee"*
   (Ctrl K anywhere, `V` to speak, or the Lists page).
 - **Keyboard** — `I` Impact 10, `L` log, `V` voice, Ctrl K / `/` search & ask, `G` then
-  `T B Y P R K M A C L O G S` to jump, `N` new record, `D` day/night, `?` for all.
+  `T B Y P R K M A C L O G S E` to jump, `N` new record, `D` day/night, `?` for all.
 
 **Trend** compares an account's last 6 months with the same 6 months a year
 earlier (±35% = growing / shrinking). Voice input uses the browser's built-in

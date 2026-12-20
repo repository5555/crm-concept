@@ -1,4 +1,5 @@
 // Saved lists (segments) built from plain-English requests.
+import { campaignLink } from './marketing.js';
 import { h, ic, icon, avatar, moneyK, num, ago, fmtDate, miles, toast, confirmDialog, debounce, brandChip } from '../ui.js';
 import { db, create, update, remove, get } from '../data.js';
 import { interpret, interpretSync } from '../nlq/index.js';
@@ -89,6 +90,7 @@ export function listDetailView(root, id) {
     h('div', { class: 'toolbar', style: 'align-items:flex-start' },
       h('div', { style: 'min-width:0' }, nameEl, h('div', { class: 'faint', style: 'margin-top:2px' }, `“${l.query}” · created ${ago(l.createdAt)}${l.source === 'ai' ? ' · interpreted by AI' : ''}`)),
       h('div', { class: 'spacer' }),
+      campaignLink('list', l.id),
       h('button', { class: 'btn', onclick: () => go('map', { list: l.id }) }, ic('map'), 'Show on map'),
       h('button', { class: 'btn', onclick: () => download(l, rows) }, ic('download'), 'Export CSV'),
       h('button', { class: 'btn ghost icon', title: 'Delete list', onclick: async () => { if (await confirmDialog('Delete list?', `“${l.name}” will be removed. Accounts are not affected.`)) { remove('lists', l.id); go('lists'); toast('List deleted', 'trash'); } } }, ic('trash'))),
