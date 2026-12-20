@@ -1,23 +1,23 @@
 // Territory map: store at the centre, distance rings, every account plotted.
-import { h, ic, icon, moneyK, money, ago, fmtDate, miles, brandColor, brandChip, statusChip, num, segChip, tagChip } from '../ui.js';
-import { db, metrics, get, milesFromStore, SEGMENTS, contactsFor } from '../data.js';
-import { tagRows, tagsForAccount } from '../tags.js';
-import { stackBar } from '../charts.js';
-import { pct } from '../nlq/segment.js';
-import { openLog } from './activity.js';
-import { STORE, RINGS } from '../config.js';
-import { SlippyMap, metersPerPixel, project, unproject } from '../slippymap.js';
-import { openAccount, openLead } from './records.js';
-import { evaluate } from '../nlq/segment.js';
-import { go } from '../router.js';
-import { shareOf, rollup, shareBand, SHARE_BANDS, pctTxt } from '../tam.js';
-import { shareBar, BAND_VAR } from './market.js';
+import { h, ic, icon, moneyK, money, ago, fmtDate, miles, brandColor, brandChip, statusChip, num, segChip, tagChip } from '../ui.js?v=249a1024';
+import { db, metrics, get, milesFromStore, SEGMENTS, contactsFor } from '../data.js?v=249a1024';
+import { tagRows, tagsForAccount } from '../tags.js?v=249a1024';
+import { stackBar } from '../charts.js?v=249a1024';
+import { pct } from '../nlq/segment.js?v=249a1024';
+import { openLog } from './activity.js?v=249a1024';
+import { STORE, RINGS } from '../config.js?v=249a1024';
+import { SlippyMap, metersPerPixel, project, unproject } from '../slippymap.js?v=249a1024';
+import { openAccount, openLead } from './records.js?v=249a1024';
+import { evaluate } from '../nlq/segment.js?v=249a1024';
+import { go } from '../router.js?v=249a1024';
+import { shareOf, rollup, shareBand, SHARE_BANDS, pctTxt } from '../tam.js?v=249a1024';
+import { shareBar, BAND_VAR } from './market.js?v=249a1024';
 import {
   loadRoute, saveRoute, toggleStop, stopOf, plan, bestOrder, isBestOrder, fillFromImpact, impactStops, onTheWay,
   mapsLink, routeText, clock, dur, crow, HOME, VISIT_CHOICES, START_CHOICES, MAX_STOPS,
-} from '../route.js';
-import { me } from '../data.js';
-import { toast } from '../ui.js';
+} from '../route.js?v=249a1024';
+import { me } from '../data.js?v=249a1024';
+import { toast } from '../ui.js?v=249a1024';
 
 const MI = 1609.344;
 const state = { colorBy: 'trend', showLeads: false, ring: null, listId: '', tagId: '', view: null, panel: 'territory' };

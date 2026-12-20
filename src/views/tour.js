@@ -1,7 +1,7 @@
 // A guided demo of marketing: a small coach card that walks through the
 // loop — audience → journey → launch → results → next audience — moving the
 // app to each screen and pointing at the part that matters.
-import { h, ic } from '../ui.js';
+import { h, ic } from '../ui.js?v=249a1024';
 
 const KEY = 'ironside-tour';
 const STEPS = [

@@ -3,17 +3,17 @@
 import {
   h, ic, icon, openModal, toast, avatar, fmtDate, fmtWhen, fmtTime, dueLabel, todayISO, addDays, daysBetween, parseDate, toISO,
   tagChip, moneyK, money2, debounce, closeDrawer,
-} from '../ui.js';
+} from '../ui.js?v=249a1024';
 import {
   db, get, create, update, remove, fullName, accountOf, contactsFor, mine, me, setMe, nowStamp, typeMeta, ACTIVITY_TYPES, TASK_TYPES,
   orderTotal, metrics,
-} from '../data.js';
-import { REPS } from '../config.js';
-import { micButton } from '../voice.js';
-import { openAlerts, resolveAlert, reopenAlert } from '../tags.js';
-import { go } from '../router.js';
-import { briefingSeen, markBriefingSeen, priorities, weekStart } from '../insights.js';
-import { impactPeek } from '../impact.js';
+} from '../data.js?v=249a1024';
+import { REPS } from '../config.js?v=249a1024';
+import { micButton } from '../voice.js?v=249a1024';
+import { openAlerts, resolveAlert, reopenAlert } from '../tags.js?v=249a1024';
+import { go } from '../router.js?v=249a1024';
+import { briefingSeen, markBriefingSeen, priorities, weekStart } from '../insights.js?v=249a1024';
+import { impactPeek } from '../impact.js?v=249a1024';
 
 let openers = {};
 /** records.js registers its drawer openers here (avoids an import cycle). */

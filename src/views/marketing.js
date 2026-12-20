@@ -1,14 +1,14 @@
 // Marketing: every tag and list is an audience with a ready-made campaign.
 // Home = the customer journey board (+ campaigns running and done);
 // a campaign page = journey, message previews, launch, and what happened.
-import { h, ic, icon, moneyK, money, fmtDate, toast, confirmDialog, tagChip, avatar } from '../ui.js';
-import { db, get, contactsFor, productBySku } from '../data.js';
-import { go } from '../router.js';
+import { h, ic, icon, moneyK, money, fmtDate, toast, confirmDialog, tagChip, avatar } from '../ui.js?v=249a1024';
+import { db, get, contactsFor, productBySku } from '../data.js?v=249a1024';
+import { go } from '../router.js?v=249a1024';
 import {
   CHANNELS, STAGES, PLAYBOOKS, audiences, audience, audKey, campaigns, campaign, statusOf, dayOf, windowOf, stepsOf,
   draftFor, launch, fastForward, results, ctxFor, fill, titleOf, OUTCOME_LABEL, tagNonBuyers, resetMarketing, goalPast, goalDo,
-} from '../campaigns.js';
-import { startTour } from './tour.js';
+} from '../campaigns.js?v=249a1024';
+import { startTour } from './tour.js?v=249a1024';
 
 let openAccountFn = () => {};
 export function registerMarketingOpeners(fn) { openAccountFn = fn; }

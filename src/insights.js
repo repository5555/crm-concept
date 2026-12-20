@@ -1,9 +1,9 @@
 // Shared numbers for the rep scorecard and the weekly briefing, plus the
 // rule-based "who to call next" ranking (an AI could replace this later —
 // see docs/claude-integration.md).
-import { db, metrics, contactsFor, get, fullName, orderTotal, productBySku, me } from './data.js';
-import { todayISO, addDays, daysBetween, parseDate, toISO, moneyK, fmtDate } from './ui.js';
-import { REPS } from './config.js';
+import { db, metrics, contactsFor, get, fullName, orderTotal, productBySku, me } from './data.js?v=249a1024';
+import { todayISO, addDays, daysBetween, parseDate, toISO, moneyK, fmtDate } from './ui.js?v=249a1024';
+import { REPS } from './config.js?v=249a1024';
 
 export const inBook = (owner) => (a) => owner === 'all' || a.owner === owner;
 export const bookOf = (owner) => db.accounts.filter(inBook(owner));

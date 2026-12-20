@@ -1,14 +1,14 @@
 // Saved lists (segments) built from plain-English requests.
-import { campaignLink } from './marketing.js';
-import { h, ic, icon, avatar, moneyK, num, ago, fmtDate, miles, toast, confirmDialog, debounce, brandChip } from '../ui.js';
-import { db, create, update, remove, get } from '../data.js';
-import { interpret, interpretSync } from '../nlq/index.js';
-import { evaluate, describe, autoName, csvFor } from '../nlq/segment.js';
-import { EXAMPLES } from '../nlq/rules.js';
-import { dataTable } from './table.js';
-import { openAccount } from './records.js';
-import { go } from '../router.js';
-import { micButton } from '../voice.js';
+import { campaignLink } from './marketing.js?v=249a1024';
+import { h, ic, icon, avatar, moneyK, num, ago, fmtDate, miles, toast, confirmDialog, debounce, brandChip } from '../ui.js?v=249a1024';
+import { db, create, update, remove, get } from '../data.js?v=249a1024';
+import { interpret, interpretSync } from '../nlq/index.js?v=249a1024';
+import { evaluate, describe, autoName, csvFor } from '../nlq/segment.js?v=249a1024';
+import { EXAMPLES } from '../nlq/rules.js?v=249a1024';
+import { dataTable } from './table.js?v=249a1024';
+import { openAccount } from './records.js?v=249a1024';
+import { go } from '../router.js?v=249a1024';
+import { micButton } from '../voice.js?v=249a1024';
 
 export const critChips = (spec) => describe(spec).map((c) => h('span', { class: 'chip ' + c.k }, c.t));
 

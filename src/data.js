@@ -1,8 +1,8 @@
 // In-browser data store. Loads the generated seed once, keeps edits in
 // localStorage, and computes per-account purchase + performance metrics.
 
-import { STORE, REPS } from './config.js';
-import { todayISO, daysBetween, addDays, parseDate } from './ui.js';
+import { STORE, REPS } from './config.js?v=249a1024';
+import { todayISO, daysBetween, addDays, parseDate } from './ui.js?v=249a1024';
 
 const KEY = 'ironside-crm-v2';
 const listeners = new Set();

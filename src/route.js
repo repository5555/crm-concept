@@ -1,11 +1,11 @@
 // Route planning: pick the stops, put them in the best driving order, and
 // time the day. Distances are straight-line miles × a road factor, driven at
 // city / suburban / highway speeds — close enough to plan a day, no map API.
-import { db, get, me, metrics, lastTouch } from './data.js';
-import { STORE } from './config.js';
-import { todayISO, moneyK } from './ui.js';
-import { loadRound, candidates } from './impact.js';
-import { shareOf } from './tam.js';
+import { db, get, me, metrics, lastTouch } from './data.js?v=249a1024';
+import { STORE } from './config.js?v=249a1024';
+import { todayISO, moneyK } from './ui.js?v=249a1024';
+import { loadRound, candidates } from './impact.js?v=249a1024';
+import { shareOf } from './tam.js?v=249a1024';
 
 const KEY = 'ironside-route';
 export const VISIT_CHOICES = [15, 30, 45, 60];

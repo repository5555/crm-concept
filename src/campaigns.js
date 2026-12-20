@@ -10,12 +10,12 @@
 // DEMO NOTE: there are no real emails. Opens and clicks are simulated, and so
 // are the purchases a campaign causes — they are written into the accounts as
 // orders (marked with the campaign) so every screen agrees.
-import { db, get, metrics, touch, productBySku, contactsFor, create, newId } from './data.js';
-import { todayISO, addDays, daysBetween, moneyK } from './ui.js';
-import { tagRows } from './tags.js';
-import { evaluate } from './nlq/segment.js';
-import { GOES_WITH } from './insights.js';
-import { STORE } from './config.js';
+import { db, get, metrics, touch, productBySku, contactsFor, create, newId } from './data.js?v=249a1024';
+import { todayISO, addDays, daysBetween, moneyK } from './ui.js?v=249a1024';
+import { tagRows } from './tags.js?v=249a1024';
+import { evaluate } from './nlq/segment.js?v=249a1024';
+import { GOES_WITH } from './insights.js?v=249a1024';
+import { STORE } from './config.js?v=249a1024';
 
 // ---------- channels ----------
 export const CHANNELS = {

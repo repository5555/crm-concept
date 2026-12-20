@@ -1,15 +1,15 @@
 // Command palette (Ctrl/⌘+K or "/"): search everything, jump anywhere, or
 // type a request in plain English to build a list.
-import { h, ic, icon, avatar, moneyK, pushOverlay, removeOverlay, closeDrawer } from './ui.js';
-import { db, metrics, fullName, accountOf } from './data.js';
-import { interpretSync } from './nlq/index.js';
-import { evaluate } from './nlq/segment.js';
-import { critChips, buildList } from './views/lists.js';
-import { openAccount, openContact, openLead, openOpp } from './views/records.js';
-import { openForm } from './views/forms.js';
-import { go } from './router.js';
-import { micButton } from './voice.js';
-import { openLog } from './views/activity.js';
+import { h, ic, icon, avatar, moneyK, pushOverlay, removeOverlay, closeDrawer } from './ui.js?v=249a1024';
+import { db, metrics, fullName, accountOf } from './data.js?v=249a1024';
+import { interpretSync } from './nlq/index.js?v=249a1024';
+import { evaluate } from './nlq/segment.js?v=249a1024';
+import { critChips, buildList } from './views/lists.js?v=249a1024';
+import { openAccount, openContact, openLead, openOpp } from './views/records.js?v=249a1024';
+import { openForm } from './views/forms.js?v=249a1024';
+import { go } from './router.js?v=249a1024';
+import { micButton } from './voice.js?v=249a1024';
+import { openLog } from './views/activity.js?v=249a1024';
 
 const NAV = [
   ['Today', 'today', 'inbox', 'G T'], ['Weekly briefing', 'briefing', 'news', 'G B'], ['Rep scorecard', 'scorecard', 'gauge', 'G R'], ['Activity log', 'activity', 'activity', 'G Y'], ['Pulse', 'pulse', 'pulse', 'G P'], ['Tags', 'tags', 'tag', 'G G'],

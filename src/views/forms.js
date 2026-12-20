@@ -1,7 +1,7 @@
 // Field-driven create/edit forms in a modal.
-import { h, openModal, toast } from '../ui.js';
-import { db, create, update, INDUSTRIES, STAGES, STAGE_PROB, LEAD_STATUSES, LEAD_SOURCES, geocodeTown, fullName, TOWN_CENTERS } from '../data.js';
-import { REPS } from '../config.js';
+import { h, openModal, toast } from '../ui.js?v=249a1024';
+import { db, create, update, INDUSTRIES, STAGES, STAGE_PROB, LEAD_STATUSES, LEAD_SOURCES, geocodeTown, fullName, TOWN_CENTERS } from '../data.js?v=249a1024';
+import { REPS } from '../config.js?v=249a1024';
 
 const towns = Object.keys(TOWN_CENTERS);
 const accountOptions = () => db.accounts.slice().sort((a, b) => a.name.localeCompare(b.name)).map((a) => [a.id, a.name]);

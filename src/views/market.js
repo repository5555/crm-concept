@@ -1,12 +1,12 @@
 // Market: how big the territory's wallet is (TAM), how much of it we win
 // (share / penetration), and where the room to grow sits — by customer,
 // distance ring, industry, category and rep. Model lives in ../tam.js.
-import { h, ic, avatar, moneyK, esc } from '../ui.js';
-import { db, metrics, INDUSTRIES } from '../data.js';
-import { REPS, RINGS } from '../config.js';
-import { showTip, hideTip } from '../charts.js';
-import { dataTable } from './table.js';
-import { shareOf, rollup, leadMarket, CATEGORIES, shareBand, pctTxt, SHARE_BANDS } from '../tam.js';
+import { h, ic, avatar, moneyK, esc } from '../ui.js?v=249a1024';
+import { db, metrics, INDUSTRIES } from '../data.js?v=249a1024';
+import { REPS, RINGS } from '../config.js?v=249a1024';
+import { showTip, hideTip } from '../charts.js?v=249a1024';
+import { dataTable } from './table.js?v=249a1024';
+import { shareOf, rollup, leadMarket, CATEGORIES, shareBand, pctTxt, SHARE_BANDS } from '../tam.js?v=249a1024';
 
 let openAccountFn = () => {};
 export function registerMarketOpeners(fn) { openAccountFn = fn; }

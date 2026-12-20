@@ -2,8 +2,8 @@
 // Deliberately simple and predictable; an LLM can replace it later (see
 // ./index.js and docs/claude-integration.md) without touching the UI.
 
-import { todayISO, addDays, toISO } from '../ui.js';
-import { REPS } from '../config.js';
+import { todayISO, addDays, toISO } from '../ui.js?v=249a1024';
+import { REPS } from '../config.js?v=249a1024';
 
 const BRAND_ALIASES = {
   Milwaukee: ['milwaukee', 'milwaukee tool', 'mke'], DeWalt: ['de walt', 'de-walt', 'dewault'], Makita: ['makita'], Bosch: ['bosch'],

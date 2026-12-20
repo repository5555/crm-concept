@@ -2,22 +2,22 @@
 import {
   h, ic, openDrawer, closeDrawer, openModal, confirmDialog, toast, avatar, money, money2, moneyK, num, fmtDate, ago, miles,
   brandChip, brandColor, statusChip, todayISO, addDays, tagChip, segChip, icon,
-} from '../ui.js';
+} from '../ui.js?v=249a1024';
 import {
   db, get, update, remove, create, metrics, contactsFor, oppsFor, accountOf, fullName, sortedOrders, orderTotal, productBySku,
   STAGES, STAGE_PROB, milesFromStore, activitiesFor, openTasksFor, monthLabels, ACTIVITY_TYPES, segmentMeta,
-} from '../data.js';
-import { openForm } from './forms.js';
-import { go } from '../router.js';
-import { openLog, taskRow, timeline } from './activity.js';
-import { tagsForAccount } from '../tags.js';
-import { editAccountTags } from './tags.js';
-import { miniBars } from '../charts.js';
-import { pct } from '../nlq/segment.js';
-import { shareOf, shareBand, pctTxt, WALLET } from '../tam.js';
-import { shareBar, shareRow, BAND_VAR } from './market.js';
-import { accountJourneys } from './marketing.js';
-import { journeysFor } from '../campaigns.js';
+} from '../data.js?v=249a1024';
+import { openForm } from './forms.js?v=249a1024';
+import { go } from '../router.js?v=249a1024';
+import { openLog, taskRow, timeline } from './activity.js?v=249a1024';
+import { tagsForAccount } from '../tags.js?v=249a1024';
+import { editAccountTags } from './tags.js?v=249a1024';
+import { miniBars } from '../charts.js?v=249a1024';
+import { pct } from '../nlq/segment.js?v=249a1024';
+import { shareOf, shareBand, pctTxt, WALLET } from '../tam.js?v=249a1024';
+import { shareBar, shareRow, BAND_VAR } from './market.js?v=249a1024';
+import { accountJourneys } from './marketing.js?v=249a1024';
+import { journeysFor } from '../campaigns.js?v=249a1024';
 
 /** What the open drawer is about — the "L" shortcut logs against it. */
 export let drawerContext = null;

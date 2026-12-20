@@ -125,3 +125,9 @@ The "Ask" box uses a rule-based parser today. See
 a ready-to-adapt server endpoint.
 
 Map tiles © OpenStreetMap contributors.
+
+## Publishing
+
+Before committing a release, run `node scripts/stamp.mjs`. It stamps every
+script import and the stylesheet with a version taken from the code, so
+browsers load the new files instead of a cached copy.
