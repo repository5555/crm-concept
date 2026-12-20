@@ -1,11 +1,11 @@
 // Rep scorecard: activity, follow-through, coverage, book health and the
 // quarterly goal — one row per rep, plus a detail panel for the chosen rep.
-import { h, ic, icon, avatar, moneyK, fmtDate, ago, addDays, todayISO, parseDate } from '../ui.js?v=249a1024';
-import { db, me, setMe, metrics, contactsFor, SEGMENTS, ACTIVITY_TYPES } from '../data.js?v=249a1024';
-import { REPS } from '../config.js?v=249a1024';
-import { teamStats, repStats, GOAL_GROWTH } from '../insights.js?v=249a1024';
-import { barChart, stackBar } from '../charts.js?v=249a1024';
-import { openLog, typeIcon } from './activity.js?v=249a1024';
+import { h, ic, icon, avatar, moneyK, fmtDate, ago, addDays, todayISO, parseDate } from '../ui.js?v=cc7bb090';
+import { db, me, setMe, metrics, contactsFor, SEGMENTS, ACTIVITY_TYPES } from '../data.js?v=cc7bb090';
+import { REPS } from '../config.js?v=cc7bb090';
+import { teamStats, repStats, GOAL_GROWTH } from '../insights.js?v=cc7bb090';
+import { barChart, stackBar } from '../charts.js?v=cc7bb090';
+import { openLog, typeIcon } from './activity.js?v=cc7bb090';
 
 let openAccountFn = () => {};
 export function registerScorecardOpeners(fn) { openAccountFn = fn; }

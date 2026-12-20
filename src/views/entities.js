@@ -1,12 +1,12 @@
 // Accounts, Contacts, Leads and Opportunities pages.
-import { h, ic, avatar, moneyK, money, fmtDate, ago, miles, brandChip, num, debounce, tagChip, segChip, dueLabel } from '../ui.js?v=249a1024';
-import { db, metrics, accountOf, fullName, contactsFor, update, get, STAGES, STAGE_PROB, INDUSTRIES, SEGMENTS, activitiesFor, openTasksFor } from '../data.js?v=249a1024';
-import { tagsForAccount, tagRows } from '../tags.js?v=249a1024';
-import { sparkline } from '../charts.js?v=249a1024';
-import { typeIcon } from './activity.js?v=249a1024';
-import { dataTable } from './table.js?v=249a1024';
-import { openAccount, openContact, openLead, openOpp, leadChip, stageColor } from './records.js?v=249a1024';
-import { openForm } from './forms.js?v=249a1024';
+import { h, ic, avatar, moneyK, money, fmtDate, ago, miles, brandChip, num, debounce, tagChip, segChip, dueLabel } from '../ui.js?v=cc7bb090';
+import { db, metrics, accountOf, fullName, contactsFor, update, get, STAGES, STAGE_PROB, INDUSTRIES, SEGMENTS, activitiesFor, openTasksFor } from '../data.js?v=cc7bb090';
+import { tagsForAccount, tagRows } from '../tags.js?v=cc7bb090';
+import { sparkline } from '../charts.js?v=cc7bb090';
+import { typeIcon } from './activity.js?v=cc7bb090';
+import { dataTable } from './table.js?v=cc7bb090';
+import { openAccount, openContact, openLead, openOpp, leadChip, stageColor } from './records.js?v=cc7bb090';
+import { openForm } from './forms.js?v=cc7bb090';
 
 function toolbar(placeholder, onSearch, ...right) {
   const input = h('input', { class: 'input', placeholder, type: 'search', 'data-search': '1' });

@@ -1492,11 +1492,15 @@ span.rt-n { background: var(--panel-3); color: var(--text); border-color: var(--
 .cm-col[data-stage="risk"] .cm-num { background: var(--serious); } .cm-col[data-stage="quiet"] .cm-num { background: var(--bad); color: #fff; }
 .cm-aud { display: flex; flex-direction: column; gap: 8px; padding: 10px 11px; background: var(--panel); border: 1px solid var(--line-2); border-radius: 2px; color: var(--text); text-decoration: none; transition: border-color .12s, box-shadow .12s, transform .12s; }
 .cm-aud:hover { border-color: var(--hivis); box-shadow: 3px 3px 0 var(--stamp); transform: translate(-1px, -1px); }
-.ca-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; }
+.ca-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; min-width: 0; }
+.ca-top > b { flex: none; line-height: 22px; }
+.ca-top .lchip { height: auto; min-height: 22px; padding: 3px 8px; line-height: 1.2; white-space: normal; overflow: visible; align-items: flex-start; }
+.ca-top .lchip svg { margin-top: 1px; }
 .ca-top > b { font-family: var(--display); font-stretch: 87.5%; font-size: 20px; font-weight: 800; font-variant-numeric: tabular-nums; }
 .ca-top .tag, .ca-top .lchip { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .ca-play { font-size: 13.5px; font-weight: 700; line-height: 1.25; }
-.ca-foot { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 11.5px; }
+.ca-foot { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 8px; font-size: 11.5px; }
+.ca-foot .ca-goal { white-space: nowrap; }
 .ca-ready { color: var(--accent-text); font-weight: 700; text-transform: uppercase; letter-spacing: .06em; font-size: 10.5px; }
 .ca-last { color: var(--text-2); font-weight: 600; } .ca-last.running { color: var(--accent-text); }
 .ca-goal { color: var(--text-3); }

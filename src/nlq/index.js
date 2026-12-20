@@ -1,11 +1,11 @@
 // One entry point for "turn this sentence into a list". The UI only calls
 // interpret()/interpretSync(); swap or add interpreters here.
 
-import { AI } from '../config.js?v=249a1024';
-import { db, brandsList, categoriesList, INDUSTRIES } from '../data.js?v=249a1024';
-import { parseRules } from './rules.js?v=249a1024';
-import { normalizeSpec, isEmptySpec } from './segment.js?v=249a1024';
-import { todayISO } from '../ui.js?v=249a1024';
+import { AI } from '../config.js?v=cc7bb090';
+import { db, brandsList, categoriesList, INDUSTRIES } from '../data.js?v=cc7bb090';
+import { parseRules } from './rules.js?v=cc7bb090';
+import { normalizeSpec, isEmptySpec } from './segment.js?v=cc7bb090';
+import { todayISO } from '../ui.js?v=cc7bb090';
 
 export function vocabulary() {
   return {

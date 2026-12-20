@@ -4,8 +4,8 @@
 // person for its industry, split across our categories by what that kind of
 // shop buys. Share (penetration) = our last-12-month sales ÷ that estimate.
 // Demo benchmarks — swap in real ones (or an AI estimate) later.
-import { db, metrics, productBySku, dataVersion } from './data.js?v=249a1024';
-import { todayISO, addDays } from './ui.js?v=249a1024';
+import { db, metrics, productBySku, dataVersion } from './data.js?v=cc7bb090';
+import { todayISO, addDays } from './ui.js?v=cc7bb090';
 
 /** Typical yearly spend per person on what we sell, by industry ($). */
 export const WALLET = {

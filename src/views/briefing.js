@@ -1,10 +1,10 @@
 // Monday briefing: last week in one screen, what changed in the book, the
 // five accounts most worth a call (with what to ask), and this week's to-dos.
-import { h, ic, icon, avatar, moneyK, fmtDate, toast, addDays, todayISO } from '../ui.js?v=249a1024';
-import { db, me, setMe, fullName, create, contactsFor } from '../data.js?v=249a1024';
-import { REPS } from '../config.js?v=249a1024';
-import { briefing, briefingText, markBriefingSeen } from '../insights.js?v=249a1024';
-import { openLog, taskRow } from './activity.js?v=249a1024';
+import { h, ic, icon, avatar, moneyK, fmtDate, toast, addDays, todayISO } from '../ui.js?v=cc7bb090';
+import { db, me, setMe, fullName, create, contactsFor } from '../data.js?v=cc7bb090';
+import { REPS } from '../config.js?v=cc7bb090';
+import { briefing, briefingText, markBriefingSeen } from '../insights.js?v=cc7bb090';
+import { openLog, taskRow } from './activity.js?v=cc7bb090';
 
 let openAccountFn = () => {};
 export function registerBriefingOpeners(fn) { openAccountFn = fn; }

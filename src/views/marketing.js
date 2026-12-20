@@ -1,14 +1,14 @@
 // Marketing: every tag and list is an audience with a ready-made campaign.
 // Home = the customer journey board (+ campaigns running and done);
 // a campaign page = journey, message previews, launch, and what happened.
-import { h, ic, icon, moneyK, money, fmtDate, toast, confirmDialog, tagChip, avatar } from '../ui.js?v=249a1024';
-import { db, get, contactsFor, productBySku } from '../data.js?v=249a1024';
-import { go } from '../router.js?v=249a1024';
+import { h, ic, icon, moneyK, money, fmtDate, toast, confirmDialog, tagChip, avatar } from '../ui.js?v=cc7bb090';
+import { db, get, contactsFor, productBySku } from '../data.js?v=cc7bb090';
+import { go } from '../router.js?v=cc7bb090';
 import {
   CHANNELS, STAGES, PLAYBOOKS, audiences, audience, audKey, campaigns, campaign, statusOf, dayOf, windowOf, stepsOf,
   draftFor, launch, fastForward, results, ctxFor, fill, titleOf, OUTCOME_LABEL, tagNonBuyers, resetMarketing, goalPast, goalDo,
-} from '../campaigns.js?v=249a1024';
-import { startTour } from './tour.js?v=249a1024';
+} from '../campaigns.js?v=cc7bb090';
+import { startTour } from './tour.js?v=cc7bb090';
 
 let openAccountFn = () => {};
 export function registerMarketingOpeners(fn) { openAccountFn = fn; }
@@ -100,7 +100,7 @@ function home(page, render) {
             h('div', { class: 'ca-top' }, audChip(aud), h('b', null, n)),
             h('div', { class: 'ca-play' }, titleOf(draft)),
             strip(stepsOf(draft), { compact: true }),
-            h('div', { class: 'ca-foot' }, last ? h('span', { class: 'ca-last ' + statusOf(last) }, statusOf(last) === 'running' ? `Running · day ${dayOf(last)}` : `Ran ${fmtDate(last.launchedAt, false)} · ${results(last).buyers.length} bought`) : h('span', { class: 'ca-ready' }, 'Ready'),
+            h('div', { class: 'ca-foot' }, last ? h('span', { class: 'ca-last ' + statusOf(last) }, statusOf(last) === 'running' ? `Running · day ${dayOf(last)}` : `${results(last).buyers.length} bought · ran ${fmtDate(last.launchedAt, false)}`) : h('span', { class: 'ca-ready' }, 'Ready'),
               h('span', { class: 'ca-goal' }, `${pb.window} days`)));
         }) : h('div', { class: 'cm-none' }, 'No tags or lists here yet.'));
     })),
